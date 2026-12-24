@@ -1,6 +1,7 @@
 name: Prosona Release
 
-# Publishes the signed APK of a v* release as a GitHub Release. Two modes, chosen by the preflight job:
+# Publishes the signed APKs of a v* release as a GitHub Release: the lightweight one and, since v1.8.1, the same app with
+# voices inside (Prosona-<tag>-with-voice.apk, docs/bundled-voices.md). Two modes, chosen by the preflight job:
 #   * existing tag: a pushed v* tag, or a dispatch whose version is already tagged (recovery, or a tag cut before this
 #     workflow such as v1.6.2). The tag is checked out and verified, built, signed and published; git is not changed.
 #   * one-click (workflow_dispatch from main, version not tagged yet): bump versionCode/versionName, write the fastlane
@@ -151,7 +152,7 @@ jobs:
     needs: preflight
     if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -324,6 +325,23 @@ jobs:
       - name: QA gate
         run: ./scripts/qa-gate.sh --no-daemon
 
+      # Early, so a voice nobody can download any more stops the run before the long builds. A tag cut before v1.8.1 has
+      # no voicepack/ and is published with its one APK.
+      - name: Cache the voice archives
+        if: hashFiles('voicepack/SHA256SUMS') != ''
+        uses: actions/cache@v5
+        with:
+          path: voicepack/.cache
+          key: bundled-voices-${{ hashFiles('scripts/bundled_voices.py') }}
+
+      - name: Fetch the bundled voices (SHA-256 pinned)
+        if: hashFiles('voicepack/SHA256SUMS') != ''
+        env:
+          PROSONA_VOICE_MIRROR: ${{ vars.PROSONA_VOICE_MIRROR }}
+        run: |
+          python3 scripts/bundled_voices.py fetch
+          echo "WITH_VOICE=true" >> "$GITHUB_ENV"
+
       - name: Decode release keystore
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -443,6 +461,41 @@ jobs:
             echo "APK_SHA256=$(cut -d' ' -f1 "$RUNNER_TEMP/$apk_name.sha256")"
           } >> "$GITHUB_ENV"
 
+      - name: Prove that the lightweight APK has no voice in it
+        if: env.WITH_VOICE == 'true'
+        run: python3 scripts/bundled_voices.py check "$RUNNER_TEMP/$APK_NAME" --voices none
+
+      - name: Build, sign and verify the with-voice APK
+        if: env.WITH_VOICE == 'true'
+        env:
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon :app:assembleWithVoice
+          bt="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          name="Prosona-${RELEASE_TAG}-with-voice.apk"
+          final="$RUNNER_TEMP/$name"
+          cp app/build/outputs/apk/withVoice/app-withVoice.apk "$final"
+          "$bt/zipalign" -c -P 16 4 "$final"
+          # Same key and same permissions as the lightweight APK verified above, so each installs over the other.
+          for apk in "$RUNNER_TEMP/$APK_NAME" "$final"; do
+            "$bt/apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/schemes.txt"
+            grep -q 'Scheme v2): true' "$RUNNER_TEMP/schemes.txt"
+            grep -q 'Scheme v3): true' "$RUNNER_TEMP/schemes.txt"
+          done
+          "$bt/apksigner" verify --print-certs "$final" | grep 'certificate SHA-256 digest' > "$RUNNER_TEMP/voice-certs.txt"
+          grep 'certificate SHA-256 digest' "$RUNNER_TEMP/apk-certs.txt" | diff - "$RUNNER_TEMP/voice-certs.txt"
+          "$bt/aapt2" dump permissions "$final" | diff "$RUNNER_TEMP/permissions.txt" -
+          python3 scripts/verify_release_apk.py "$final" --aapt2 "$bt/aapt2"
+          python3 scripts/bundled_voices.py check "$final" --voices bundled
+          (cd "$RUNNER_TEMP" && sha256sum "$name" > "$name.sha256")
+          {
+            echo "VOICE_APK_NAME=${name}"
+            echo "VOICE_APK_SHA256=$(cut -d' ' -f1 "$final.sha256")"
+          } >> "$GITHUB_ENV"
+
       - name: Write release notes
         env:
           THEME: ${{ inputs.theme }}
@@ -488,12 +541,15 @@ jobs:
             exit 1
           fi
           title="$(cat "$RUNNER_TEMP/release-title.txt")"
+          files=("$RUNNER_TEMP/$APK_NAME" "$RUNNER_TEMP/$APK_NAME.sha256")
+          if [ -n "${VOICE_APK_NAME:-}" ]; then
+            files+=("$RUNNER_TEMP/$VOICE_APK_NAME" "$RUNNER_TEMP/$VOICE_APK_NAME.sha256")
+          fi
           if ! gh release create "$RELEASE_TAG" \
             --verify-tag \
             --title "$title" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
-            "$RUNNER_TEMP/$APK_NAME" \
-            "$RUNNER_TEMP/$APK_NAME.sha256"; then
+            "${files[@]}"; then
             if [ "$RELEASE_MODE" = new-release ]; then
               echo "::error::${RELEASE_TAG} is on GitHub but its release could not be created. Run the workflow again with version ${RELEASE_TAG}: it publishes the existing tag without changing git (a tag-push run queued behind this one may already do so)."
             fi

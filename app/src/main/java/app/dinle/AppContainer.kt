@@ -44,8 +44,10 @@ import app.dinle.playback.PlaybackEngine
 import app.dinle.playback.ResourceGovernor
 import app.dinle.playback.SpeechPrep
 import app.dinle.stats.ReadingSessionTracker
+import app.dinle.tts.BundledVoices
 import app.dinle.tts.EngineManager
 import app.dinle.tts.EspeakPhonemizer
+import app.dinle.tts.MemoryGuard
 import app.dinle.tts.SpeechPreview
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -117,7 +119,10 @@ class AppContainer(context: Context) {
         ReadingSessionTracker(appScope, playback.state, bookRepository, positionRepository.observeAll(), readingStatsRepository)
     }
     val appLocaleController: AppLocaleController by lazy { AppLocaleController.create(appContext) }
-    val modelRepository: ModelRepository by lazy { ModelRepository(database.modelDao()) }
+    val modelRepository: ModelRepository by lazy { ModelRepository(database.modelDao(), bundled = bundledVoices::models) }
+
+    /** The voices inside this APK or its Play asset pack; none in the lightweight APK. */
+    private val bundledVoices: BundledVoices by lazy { BundledVoices.of(appContext.assets) }
     val chapterTextCache: ChapterTextCache by lazy { ChapterTextCache(bookRepository, pdfText = pdfImporter::chapterText) }
 
     /** v1.6 spec §4.2: PDF indexing for [epubImporter]; its cleaned text is cached in files/pdftext/. */
@@ -210,9 +215,10 @@ class AppContainer(context: Context) {
     val engineManager: EngineManager by lazy {
         EngineManager(
             findModel = modelRepository::get,
-            activityManager = appContext.getSystemService(ActivityManager::class.java),
+            memory = MemoryGuard(appContext.getSystemService(ActivityManager::class.java)),
             // Outside models/, so it survives deleting the voice it was copied from.
             phonemizer = EspeakPhonemizer(File(appContext.filesDir, "espeak-ng-data")),
+            bundled = bundledVoices,
             onVoiceCount = modelRepository::recordVoiceCount,
         )
     }

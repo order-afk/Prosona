@@ -492,12 +492,24 @@ FOOTER = (
     "`INTERNET` or broad storage permissions, and 16 KB page alignment verified.\n"
     "* **APK:** `{apk}` ({abi}, Android {min_android}+, 16 KB aligned)\n"
     "* **SHA-256:** `{sha}` (also attached as `{apk}.sha256`; check with `sha256sum -c {apk}.sha256`)\n"
+    "{with_voice}"
     "* **Signing:** GitHub and F-Droid builds are signed with different keys, so neither installs as an update over "
     "the other. To switch, export a `.prosona.json` or `.prosona.zip` backup, uninstall, install the other build and "
     "import the backup.\n"
     "* **İmza:** GitHub ve F-Droid sürümleri farklı anahtarlarla imzalanır; biri diğerinin üzerine güncelleme olarak "
     "kurulamaz. Geçiş için `.prosona.json` ya da `.prosona.zip` yedeğini dışa aktarın, uygulamayı kaldırın, diğer "
     "sürümü kurun ve yedeği içe aktarın.\n"
+)
+
+
+APK_KEYS = ("APK_NAME", "APK_ABI_LABEL", "APK_MIN_ANDROID", "APK_SHA256")
+
+# A tag cut before v1.8.1 has no with-voice APK, and its notes then say nothing about one.
+WITH_VOICE = (
+    "* **With voices inside:** `{apk}` (SHA-256 `{sha}`) is the same app with Supertonic 3 and two English Piper voices "
+    "built in, so it reads aloud right after installation. `{light}` has no voices and stays small.\n"
+    "* **Sesleri içinde:** `{apk}` aynı uygulamadır; Supertonic 3 ve iki İngilizce Piper sesi içindedir, kurulumdan hemen "
+    "sonra sesli okur. `{light}` ses içermez ve küçüktür.\n"
 )
 
 
@@ -520,11 +532,13 @@ def notes(tag: str, version_code: str, theme: str, apk: dict[str, str], out_dir:
             body += f"\n---\n\n### {tag} Yenilikleri\n\n" + tr.read_text(encoding="utf-8")
     if theme:
         title = f"{tag} — Prosona: {theme}"
-    for key in ("APK_NAME", "APK_ABI_LABEL", "APK_MIN_ANDROID", "APK_SHA256"):
+    for key in APK_KEYS:
         if not apk.get(key):
             raise ReleaseError(f"{key} is not set: the APK step must run first.")
     footer = FOOTER.format(
-        apk=apk["APK_NAME"], abi=apk["APK_ABI_LABEL"], min_android=apk["APK_MIN_ANDROID"], sha=apk["APK_SHA256"]
+        apk=apk["APK_NAME"], abi=apk["APK_ABI_LABEL"], min_android=apk["APK_MIN_ANDROID"], sha=apk["APK_SHA256"],
+        with_voice=WITH_VOICE.format(apk=apk["VOICE_APK_NAME"], sha=apk["VOICE_APK_SHA256"], light=apk["APK_NAME"])
+        if apk.get("VOICE_APK_NAME") else "",
     )
     release_notes = body + footer
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -560,7 +574,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if not args.tag or not args.version_code.isdigit():
                 raise ReleaseError("notes needs --tag and a numeric --version-code.")
-            apk = {k: env(k, "") for k in ("APK_NAME", "APK_ABI_LABEL", "APK_MIN_ANDROID", "APK_SHA256")}
+            apk = {k: env(k, "") for k in (*APK_KEYS, "VOICE_APK_NAME", "VOICE_APK_SHA256")}
             notes(args.tag, args.version_code, args.theme, apk, Path(args.out_dir), not args.no_origin_main)
     except ReleaseError as exc:
         print(f"::error::{exc}")

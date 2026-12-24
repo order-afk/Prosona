@@ -70,7 +70,8 @@ class ModelImporter(
         }
         val id = modelId(manifest, staging)
         val target = File(modelsDir, id)
-        if (target.exists()) return ModelImportResult.Rejected(Rejection.AlreadyInstalled(id))
+        // The same pack is in the app already: a copy would only take space.
+        if (target.exists() || models.get(id)?.bundled == true) return ModelImportResult.Rejected(Rejection.AlreadyInstalled(id))
         // Same filesystem, so this is an atomic move: a model directory is either complete or absent.
         if (!manifest.dir.renameTo(target)) return ModelImportResult.Rejected(Rejection.CannotMove)
 

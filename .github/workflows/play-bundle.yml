@@ -5,6 +5,7 @@ name: Prosona Play Bundle
 # is already published, which is exactly when a Play bundle is wanted.
 # The bundle is signed with the Play UPLOAD key only (PLAY_UPLOAD_* secrets), never with the GitHub release key: that one
 # is the Play APP SIGNING key, enrolled in Play Console, and this workflow does not read it.
+# Since v1.8.1 the bundle carries the voices in an install-time asset pack (docs/bundled-voices.md).
 on:
   workflow_dispatch:
     inputs:
@@ -103,6 +104,22 @@ jobs:
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/bundletool.jar" \
             "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
           echo "${BUNDLETOOL_SHA256}  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+
+      # A tag cut before v1.8.1 has no voicepack/; from then on a bundle without its voices does not build.
+      - name: Cache the voice archives
+        if: hashFiles('voicepack/SHA256SUMS') != ''
+        uses: actions/cache@v5
+        with:
+          path: voicepack/.cache
+          key: bundled-voices-${{ hashFiles('scripts/bundled_voices.py') }}
+
+      - name: Fetch the bundled voices (SHA-256 pinned)
+        if: hashFiles('voicepack/SHA256SUMS') != ''
+        env:
+          PROSONA_VOICE_MIRROR: ${{ vars.PROSONA_VOICE_MIRROR }}
+        run: |
+          python3 scripts/bundled_voices.py fetch
+          echo "WITH_VOICE=true" >> "$GITHUB_ENV"
 
       - name: Decode upload keystore
         env:
@@ -213,6 +230,12 @@ jobs:
             exit 1
           fi
           python3 scripts/verify_release_apk.py "$base" --aapt2 "$bt/aapt2"
+          if [ "${WITH_VOICE:-}" = true ]; then
+            python3 scripts/bundled_voices.py check "$AAB" --voices bundled
+            # In the APKs, not in the bundle, it shows whether the phone stores the models uncompressed.
+            python3 scripts/bundled_voices.py check "$RUNNER_TEMP/device-apks/voicepack-master.apk" --voices bundled
+            python3 scripts/bundled_voices.py check "$base" --voices none
+          fi
 
           "$bt/aapt2" dump resources "$base" > "$RUNNER_TEMP/resources.txt"
           python3 - "$RUNNER_TEMP/prosona.apks" "$RUNNER_TEMP/resources.txt" <<'PY'

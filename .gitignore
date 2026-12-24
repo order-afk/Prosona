@@ -29,3 +29,7 @@ keystore.properties
 
 # Python bytecode of the host tools
 __pycache__/
+
+# Bundled voices: downloaded archives and staged files (scripts/bundled_voices.py)
+/voicepack/.cache/
+/voicepack/src/

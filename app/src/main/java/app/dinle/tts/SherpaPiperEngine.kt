@@ -1,5 +1,6 @@
 package app.dinle.tts
 
+import android.content.res.AssetManager
 import app.dinle.core.language.LanguageProfile
 import app.dinle.core.model.BookLanguage
 import app.dinle.core.tts.EngineKind
@@ -23,6 +24,8 @@ class SherpaPiperEngine(
     override val profile: EngineProfile,
     private val manifest: ModelManifest.Eco,
     private val phonemizer: EspeakPhonemizer,
+    /** Non-null when the paths in [manifest] are assets of the app (a bundled voice). */
+    assets: AssetManager? = null,
 ) : TtsEngine {
     private val tts: OfflineTts
     private val language: BookLanguage = manifest.language
@@ -30,8 +33,11 @@ class SherpaPiperEngine(
 
     init {
         require(profile.kind == EngineKind.ECO) { "not an ECO profile: $profile" }
-        if (!manifest.readsLetters) phonemizer.ensureInitialized(manifest.espeakData)
+        if (!manifest.readsLetters) phonemizer.ensureInitialized { target ->
+            if (assets != null) assets.copyTree(manifest.espeakData.path, target) else check(manifest.espeakData.copyRecursively(target, overwrite = true)) { "copy failed" }
+        }
         tts = OfflineTts(
+            assetManager = assets,
             config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     vits = OfflineTtsVitsModelConfig(model = manifest.model.path, tokens = manifest.tokens.path),

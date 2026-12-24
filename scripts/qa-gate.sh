@@ -88,7 +88,15 @@ else
   fail "Tracked .so binaries found:\n$LOOSE_SO"
 fi
 
-# 1.6 Optional branch-specific locks
+# 1.6 Voice models are fetched by scripts/bundled_voices.py, never committed
+VOICES_IN_GIT="$(git ls-files 'voicepack/src/*' 'voicepack/.cache/*' '*.onnx' '*.ort' '*.tar.bz2' || true)"
+if [[ -z "$VOICES_IN_GIT" ]]; then
+  pass "Zero voice models tracked in git"
+else
+  fail "Tracked voice models found:\n$VOICES_IN_GIT"
+fi
+
+# 1.7 Optional branch-specific locks
 if [[ -n "$LOCK_ROOM" ]]; then
   if grep -qE "version\s*=\s*${LOCK_ROOM}\b" app/src/main/java/app/dinle/data/db/DinleDatabase.kt; then
     pass "Room schema version locked at v${LOCK_ROOM}"

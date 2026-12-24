@@ -1,5 +1,6 @@
 // sherpa-onnx 2.0.3 Kotlin API, from Context7 (/k2-fsa/sherpa-onnx) + kotlin-api/Tts.kt. Work only from this list:
 // 1. OfflineTts(assetManager = null, config: OfflineTtsConfig) → newFromFile (real paths); init throws if ptr == 0.
+//    With an assetManager → newFromAsset (asset paths): a missing asset EXITS the process, so BundledVoices checks first.
 // 2. OfflineTtsConfig(model: OfflineTtsModelConfig, ruleFsts, ruleFars, maxNumSentences = 1, silenceScale = 0.2f).
 // 3. OfflineTtsModelConfig(vits, matcha, kokoro, zipvoice, kitten, pocket, supertonic, numThreads, debug, provider = "cpu").
 // 4. OfflineTtsSupertonicModelConfig(durationPredictor, textEncoder, vectorEstimator, vocoder, ttsJson, unicodeIndexer, voiceStyle).
@@ -13,6 +14,7 @@
 // 8. sampleRate(), numSpeakers(), lang() (VITS espeak voice from metadata, "" if none); release: free() (never finalize).
 package app.dinle.tts
 
+import android.content.res.AssetManager
 import app.dinle.core.model.BookLanguage
 import app.dinle.core.text.NumberSpeller
 import app.dinle.core.tts.EngineKind
@@ -33,11 +35,14 @@ import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 class SherpaSupertonicEngine(
     override val profile: EngineProfile,
     manifest: ModelManifest.Quality,
+    /** Non-null when the paths in [manifest] are assets of the app (a bundled voice). */
+    assets: AssetManager? = null,
 ) : TtsEngine {
     // Before the native load, so a wrong profile never leaks a model.
     init { require(profile.kind == EngineKind.QUALITY) { "not a QUALITY profile: $profile" } }
 
     private val tts: OfflineTts = OfflineTts(
+        assetManager = assets,
         config = OfflineTtsConfig(
             model = OfflineTtsModelConfig(
                 supertonic = OfflineTtsSupertonicModelConfig(

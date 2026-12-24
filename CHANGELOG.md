@@ -12,6 +12,8 @@ This file starts with v1.8.0. Earlier notes are in [`docs/releases`](docs/releas
 ### Added
 
 - Persona finds the characters in plays from Standard Ebooks. Plays already in the library are analysed again.
+- A second APK, `Prosona-v1.8.1-with-voice.apk`, and the Google Play version come with the main voice and two lighter
+  English voices built in. The standard APK stays as small as before.
 
 ### Changed
 

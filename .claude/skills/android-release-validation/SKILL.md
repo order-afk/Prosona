@@ -59,6 +59,7 @@ enforced.
 - APK zip alignment: `zipalign -c -P 16 4` (both `release.yml` and `fdroid-source-build.yml`).
 - R8 on: `isMinifyEnabled = true`, `isShrinkResources = true`. JNI keep rules in `app/proguard-rules.pro` (see
   android-audio-engineering §3). Shrinking must not drop fonts or the Media3 icon: `verify_release_apk.py`.
+- Both APKs carry v2 and v3 signatures by the one release key; v4 stays off.
 - Signing is env-gated: Gradle signs only when all four `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`,
   `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` are set; otherwise it writes `app-release-unsigned.apk`.
 - `release.yml` uses the newest installed build-tools, runs `apksigner verify --print-certs` and fails unless the
@@ -69,6 +70,9 @@ enforced.
 - **GitHub Releases** (`.github/workflows/release.yml`): `release_prep.py prepare` writes changelogs and notes,
   runs `./scripts/qa-gate.sh --no-daemon`, builds `:app:assembleRelease`, signs/verifies, names the APK
   `Prosona-<tag>-arm64-v8a.apk` with a `.sha256`, then pushes commit and tag (needs the `RELEASE_PUSH_TOKEN` secret).
+  - Since v1.8.1 it also publishes `Prosona-<tag>-with-voice.apk` (build type `withVoice`): same id, key and
+    permissions, plus the bundled voices. The lightweight APK must hold no voice file. See `docs/bundled-voices.md`;
+    `scripts/bundled_voices.py check <file> --voices none|bundled` proves either side.
 - **F-Droid / IzzyOnDroid** (`.github/workflows/fdroid-source-build.yml`, recipe `docs/fdroid/app.prosona.yml`):
   rebuilds the AARs from source (`scripts/fdroid-fetch-sources.sh`, `scripts/fdroid-build-libs.sh`), runs
   `:core:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease` with no signing env vars, and uploads the
@@ -76,6 +80,8 @@ enforced.
 - **Google Play** (`.github/workflows/play-bundle.yml`, `workflow_dispatch` on an existing tag): builds
   `:app:bundleRelease`, checks signer, version, permissions, ABI and the split APKs (pinned bundletool), and keeps the
   `.aab` as a 3-day workflow artifact. Uploading it to Play Console is manual; it never goes on the GitHub release.
+  - The bundle carries the voices in the install-time asset pack `:voicepack`; run `scripts/bundled_voices.py fetch`
+    before building it, or `verifyBundledVoices` fails the build.
   - Play **app signing key** = the existing GitHub release key (RSA 2048), so GitHub and Play installs can update each
     other.
   - Play **upload key** = a separate key, used only by `play-bundle.yml` (`PLAY_UPLOAD_*` secrets). Never upload with

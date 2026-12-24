@@ -22,13 +22,24 @@ data class InstalledModel(
     val voiceCount: Int,
     val licenseName: String,
     val installedAt: Long,
+    /** Part of the app itself ([dirPath] is an asset path): not in Room, and the user cannot remove it. */
+    val bundled: Boolean = false,
 )
 
-/** Room rows for installed models; the files themselves are owned by ModelImporter. */
-class ModelRepository(private val dao: ModelDao) {
-    fun observeModels(): Flow<List<InstalledModel>> = dao.observeAll().map { rows -> rows.mapNotNull { it.toModel() } }
+/**
+ * Room rows for installed models (the files themselves are owned by ModelImporter), plus the [bundled] voices of the
+ * app, if this build has any. An imported pack hides the bundled voice of the same id: they are the same files.
+ */
+class ModelRepository(
+    private val dao: ModelDao,
+    private val bundled: suspend () -> List<InstalledModel> = { emptyList() },
+) {
+    fun observeModels(): Flow<List<InstalledModel>> = dao.observeAll().map { rows ->
+        val imported = rows.mapNotNull { it.toModel() }
+        imported + bundled().filter { voice -> imported.none { it.id == voice.id } }
+    }
 
-    suspend fun get(id: String): InstalledModel? = dao.get(id)?.toModel()
+    suspend fun get(id: String): InstalledModel? = dao.get(id)?.toModel() ?: bundled().firstOrNull { it.id == id }
 
     suspend fun add(model: InstalledModel) {
         dao.upsert(model.toEntity())
@@ -43,6 +54,7 @@ class ModelRepository(private val dao: ModelDao) {
     }
 
     suspend fun delete(model: InstalledModel) {
+        if (model.bundled) return
         dao.delete(model.id)
         withContext(Dispatchers.IO) { File(model.dirPath).deleteRecursively() }
     }

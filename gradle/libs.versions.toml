@@ -87,6 +87,8 @@ jakarta-annotation-api = { module = "jakarta.annotation:jakarta.annotation-api",
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+# Same AGP artifact as above; the install-time voice pack of the Play bundle (:voicepack).
+android-asset-pack = { id = "com.android.asset-pack", version.ref = "agp" }
 # Same AGP artifact as above; only scripts/fdroid-aar (F-Droid from-source AARs) applies it.
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

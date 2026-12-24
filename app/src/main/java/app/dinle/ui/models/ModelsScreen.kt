@@ -306,8 +306,10 @@ private fun ModelRow(model: InstalledModel, onRemove: () -> Unit) {
             // Licence names are model data and stay as imported (D12).
             Text(model.licenseName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = onRemove) {
-            Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.cd_remove_voice, model.displayName))
+        if (!model.bundled) { // a bundled voice is part of the app
+            IconButton(onClick = onRemove) {
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.cd_remove_voice, model.displayName))
+            }
         }
     }
 }

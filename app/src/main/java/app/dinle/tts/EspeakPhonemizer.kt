@@ -10,15 +10,15 @@ import java.util.UUID
  *
  * espeak-ng initialises once per process (call_once) and keeps reading its data directory afterwards, so it
  * must not point into a model directory the user can delete. The first ECO load copies the package's
- * espeak-ng-data to [sharedDataDir] once; every later load reuses it. Only called on the "tts-synth" thread:
- * espeak-ng is not thread-safe.
+ * espeak-ng-data (or the bundled voices') to [sharedDataDir] once; every later load reuses it. Only called on the
+ * "tts-synth" thread: espeak-ng is not thread-safe.
  */
 class EspeakPhonemizer(private val sharedDataDir: File) {
     private var initialized = false
 
-    fun ensureInitialized(packageData: File) {
+    fun ensureInitialized(copyData: (target: File) -> Unit) {
         if (initialized) return
-        if (sharedDataDir.listFiles().isNullOrEmpty()) install(packageData)
+        if (sharedDataDir.listFiles().isNullOrEmpty()) install(copyData)
         val rate = piperPhonemizeInitialize(sharedDataDir.path)
         // > 0 on the first successful call; 0 means an earlier call in this process already ran it.
         check(rate >= 0) { "espeak-ng failed to initialise from ${sharedDataDir.path}" }
@@ -35,10 +35,10 @@ class EspeakPhonemizer(private val sharedDataDir: File) {
         }
     }
 
-    private fun install(packageData: File) {
+    private fun install(copyData: (target: File) -> Unit) {
         val staging = File(sharedDataDir.parentFile, ".staging-espeak-${UUID.randomUUID()}")
         try {
-            check(packageData.copyRecursively(staging, overwrite = true)) { "copy failed" }
+            copyData(staging)
             sharedDataDir.deleteRecursively()
             check(staging.renameTo(sharedDataDir)) { "rename failed" }
         } finally {
