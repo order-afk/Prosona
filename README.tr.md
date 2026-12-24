@@ -86,7 +86,8 @@ Aşağıdakilerin hepsi v1.8.1'de var. Son sütun, özelliğin nerede bittiğini
 
 ## Çevrimdışı sesler
 
-Sesler isteğe bağlıdır ve uygulamanın parçası değildir. Prosona onları
+Sesler isteğe bağlıdır. Standart APK ses içermez; GitHub'daki `-with-voice` APK'sında ve Google Play sürümünde ana ses
+ile iki hafif İngilizce ses (İngiliz ve Amerikan) hazır bulunur. Prosona sesleri
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) ile çalıştırır.
 
 | | Ana ses | Hafif ses (isteğe bağlı) |
@@ -112,7 +113,9 @@ Ses eklemek için:
 Android 8.0 veya üstü, 64 bit ARM işlemcili (`arm64-v8a`) bir telefon gerekir.
 
 1. [Son sürümü](https://github.com/order-afk/Prosona/releases/latest) açın;
-   `Prosona-<sürüm>-arm64-v8a.apk` dosyasını (yaklaşık 40 MB) ve yanındaki `.sha256` dosyasını indirin.
+   `Prosona-<sürüm>-arm64-v8a.apk` dosyasını (yaklaşık 40 MB) ve yanındaki `.sha256` dosyasını indirin. Seslerin hemen
+   çalışmasını istiyorsanız bunun yerine `Prosona-<sürüm>-with-voice.apk` dosyasını (yaklaşık 320 MB) alın. Sonradan
+   değiştirebilirsiniz: biri ötekinin üzerine kurulur.
 2. İndirmeyi bilgisayarda, iki dosya aynı klasördeyken denetleyin. Yanıt `OK` ile bitmelidir.
 
    ```bash
@@ -185,6 +188,6 @@ Prosona, [GNU Genel Kamu Lisansı sürüm 3](LICENSE) ya da dilerseniz daha sonr
 Hiçbir garanti verilmez. © Prosona'ya katkıda bulunanlar.
 
 Fontlar, kitaplıklar ve simgeler kendi lisanslarını korur; liste [`licenses.md`](app/src/main/assets/licenses.md)
-dosyasında ve uygulamada **Ayarlar → Lisanslar** altındadır. Ses paketleri kendi koşullarıyla ayrıca indirilir.
+dosyasında ve uygulamada **Ayarlar → Lisanslar** altındadır. Hazır gelen ya da indirilen seslerin kendi koşulları vardır.
 Supertonic 3'ün lisansı gerçek kişileri taklit etmeyi yasaklar ve makine üretimi sesi paylaşırken bunu belirtmenizi
 ister.

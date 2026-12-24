@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "dinle"
-include(":core", ":app")
+include(":core", ":app", ":voicepack")

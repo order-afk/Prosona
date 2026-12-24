@@ -86,7 +86,8 @@ Everything below is in v1.8.1. The last column says where a feature ends.
 
 ## Offline voices
 
-Voices are optional and are not part of the app. Prosona runs them with
+Voices are optional. The standard APK comes without them; the `-with-voice` APK on GitHub and the Google Play version have
+the main voice and two lighter English voices (British and American) built in. Prosona runs them with
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
 
 | | Main voice | Lighter voice (optional) |
@@ -112,7 +113,8 @@ The download happens in your browser. Prosona only reads the file you pick.
 You need Android 8.0 or later on a 64-bit ARM phone (`arm64-v8a`).
 
 1. Open the [latest release](https://github.com/order-afk/Prosona/releases/latest) and download
-   `Prosona-<version>-arm64-v8a.apk` (about 40 MB) and the `.sha256` file next to it.
+   `Prosona-<version>-arm64-v8a.apk` (about 40 MB) and the `.sha256` file next to it. For voices that work straight away,
+   take `Prosona-<version>-with-voice.apk` (about 320 MB) instead. You can switch later: each installs over the other.
 2. Check the download on a computer, with both files in one folder. The answer should end in `OK`.
 
    ```bash
@@ -185,6 +187,6 @@ Prosona is free software under the [GNU General Public License, version 3](LICEN
 It comes with no warranty. © The Prosona contributors.
 
 The fonts, libraries and icons keep their own licenses, listed in
-[`licenses.md`](app/src/main/assets/licenses.md) and in the app under **Settings → Licenses**. Voice packs are separate
-downloads with their own terms. Supertonic 3's license forbids impersonating real people and asks you to say so when you
+[`licenses.md`](app/src/main/assets/licenses.md) and in the app under **Settings → Licenses**. Voices, built in or
+downloaded, have their own terms. Supertonic 3's license forbids impersonating real people and asks you to say so when you
 share speech a machine made.

@@ -357,6 +357,12 @@ class NotesTest(RepoTest):
         with self.assertRaises(rp.ReleaseError):
             self.notes("v1.6.2", "15", apk={**APK, "APK_SHA256": ""})
 
+    def test_the_with_voice_apk_is_named_only_when_there_is_one(self) -> None:
+        self.assertNotIn("with-voice", self.notes("v1.6.2", "15")[1])
+        voice = {"VOICE_APK_NAME": "Prosona-v1.6.2-with-voice.apk", "VOICE_APK_SHA256": "cd" * 32}
+        _, body = self.notes("v1.6.2", "15", apk={**APK, **voice})
+        self.assertIn("`Prosona-v1.6.2-with-voice.apk` (SHA-256 `" + "cd" * 32, body)
+
     def test_comments_are_dropped_and_title_must_match(self) -> None:
         Path("docs/releases/v1.7.0.md").write_text(
             "<!-- guidance\n  spanning lines -->\n# v1.7.0 — Prosona\n\n\nBody line\n"

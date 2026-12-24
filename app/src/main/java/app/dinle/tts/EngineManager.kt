@@ -1,6 +1,5 @@
 package app.dinle.tts
 
-import android.app.ActivityManager
 import android.os.Process
 import android.util.Log
 import app.dinle.core.tts.EngineKind
@@ -30,8 +29,9 @@ class EngineLoadException(val error: PlaybackError, message: String, cause: Thro
  */
 class EngineManager(
     private val findModel: suspend (id: String) -> InstalledModel?,
-    private val activityManager: ActivityManager,
+    private val memory: MemoryGuard,
     private val phonemizer: EspeakPhonemizer,
+    private val bundled: BundledVoices,
     /** Called on the tts-synth thread when a loaded engine reports a speaker count the stored model lacks. */
     private val onVoiceCount: suspend (modelId: String, voiceCount: Int) -> Unit = { _, _ -> },
 ) : EngineHost {
@@ -55,14 +55,16 @@ class EngineManager(
 
         val model = findModel(profile.modelId)
             ?: throw EngineLoadException(PlaybackError.NO_MODEL, "model ${profile.modelId} is not installed")
-        val manifest = when (val r = ModelManifest.detect(File(model.dirPath))) {
+        // Before anything native: a pack may be gone or damaged, and for a missing asset sherpa-onnx ends the process.
+        val manifest = when (val r = if (model.bundled) bundled.manifest(model.id) else ModelManifest.detect(File(model.dirPath))) {
             is ManifestResult.Valid -> r.manifest
             is ManifestResult.Rejected -> throw EngineLoadException(PlaybackError.MODEL_LOAD_FAILED, r.reason.message())
         }
         if (manifest.kind != profile.kind) {
             throw EngineLoadException(PlaybackError.MODEL_LOAD_FAILED, "${model.id} is ${manifest.kind}, not ${profile.kind}")
         }
-        preflightMemory(manifest.dir)
+        memory.check(if (model.bundled) bundled.sizeBytes(manifest) else manifest.dir.walkTopDown().filter { it.isFile }.sumOf { it.length() })
+        val assets = if (model.bundled) bundled.assets else null
 
         // §3.5: QUALITY competes for the big cores; ECO should stay out of the foreground's way.
         Process.setThreadPriority(
@@ -70,8 +72,8 @@ class EngineManager(
         )
         val engine = try {
             when (manifest) {
-                is ModelManifest.Quality -> SherpaSupertonicEngine(profile, manifest)
-                is ModelManifest.Eco -> SherpaPiperEngine(profile, manifest, phonemizer)
+                is ModelManifest.Quality -> SherpaSupertonicEngine(profile, manifest, assets)
+                is ModelManifest.Eco -> SherpaPiperEngine(profile, manifest, phonemizer, assets)
             }
         } catch (e: Exception) {
             // OfflineTts throws when the native pointer is 0 (bad model); UnsatisfiedLinkError is not caught on purpose.
@@ -113,21 +115,7 @@ class EngineManager(
         engine.close()
     }
 
-    /** §3.4: estimate = 2.5 × size on disk; refuse if the system is low or the load would leave < 300 MB. */
-    private fun preflightMemory(dir: File) {
-        val estimate = (dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } * 2.5).toLong()
-        val info = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
-        if (info.lowMemory || info.availMem - estimate < MIN_HEADROOM_BYTES) {
-            throw EngineLoadException(
-                PlaybackError.LOW_MEMORY,
-                "not enough memory: need ~${estimate / MB} MB + ${MIN_HEADROOM_BYTES / MB} MB, available ${info.availMem / MB} MB",
-            )
-        }
-    }
-
     companion object {
         const val THREAD_NAME: String = "tts-synth"
-        private const val MB = 1024L * 1024L
-        private const val MIN_HEADROOM_BYTES = 300L * MB
     }
 }

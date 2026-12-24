@@ -51,6 +51,9 @@ android {
                 storePassword = releaseSigningEnv.getValue("RELEASE_KEYSTORE_PASSWORD")
                 keyAlias = releaseSigningEnv.getValue("RELEASE_KEY_ALIAS")
                 keyPassword = releaseSigningEnv.getValue("RELEASE_KEY_PASSWORD")
+                // v3 on top of v2, by the same key; AGP alone would sign with v2 only. No v4 .idsig file.
+                enableV3Signing = true
+                enableV4Signing = false
             }
         }
     }
@@ -70,7 +73,18 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (signRelease) signingConfig = signingConfigs.getByName("release")
         }
+        // Prosona-<tag>-with-voice.apk: the release build plus the voices of :voicepack. A build type, not a flavour, so
+        // assembleRelease (GitHub, F-Droid) and every debug task keep their names, their output and their size.
+        create("withVoice") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+        }
     }
+
+    sourceSets.getByName("withVoice") { assets.directories.add("../voicepack/src/main/assets") }
+
+    // Only `bundleRelease` reads this: the Play bundle always carries the voices.
+    assetPacks += ":voicepack"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -92,6 +106,8 @@ android {
     androidResources {
         // piper-phonemize bundles espeak-ng-data as assets; we use the copy from the imported Piper package instead.
         ignoreAssetsPatterns += "<dir>espeak-ng-data"
+        // sherpa-onnx maps an uncompressed asset; a compressed one would be inflated into memory first and then copied.
+        noCompress += "onnx"
     }
 
     testOptions {
@@ -136,6 +152,16 @@ android {
 // v1.1 spec §3.3: Room writes each schema version to app/schemas/; DinleMigrationsTest checks MIGRATION_1_2 against it.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// A bundle or a -with-voice APK whose voices are missing, truncated or altered must not build.
+val verifyBundledVoices: TaskProvider<Exec> = tasks.register<Exec>("verifyBundledVoices") {
+    description = "Checks the staged voices against voicepack/SHA256SUMS (scripts/bundled_voices.py fetch stages them)."
+    workingDir = rootDir
+    commandLine("python3", "scripts/bundled_voices.py", "verify")
+}
+tasks.configureEach {
+    if (name == "mergeWithVoiceAssets" || name == "buildReleasePreBundle") dependsOn(verifyBundledVoices)
 }
 
 dependencies {
