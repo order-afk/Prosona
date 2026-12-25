@@ -657,4 +657,31 @@
     <string name="cd_reader_modes">Način čitača</string>
     <string name="cd_speaker_pill">Sada govori: %1$s</string>
     <string name="listen_quote_sentence">Citiraj ovu rečenicu</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Dodaj knjige</string>
+    <string name="import_files">Odaberi datoteke</string>
+    <string name="import_files_help">Jedna ili više EPUB ili PDF datoteka, i iz mape Download. Za odabir više datoteka dulje pritisni jednu.</string>
+    <string name="import_folder_link">Poveži mapu</string>
+    <string name="import_folder_link_help">Dodaje EPUB i PDF datoteke iz mape i njezinih podmapa. Android ne dopušta samu mapu Download, ali mapu unutar nje da.</string>
+    <string name="import_folder_linked">Povezana mapa</string>
+    <string name="import_folder_sync">Sinkroniziraj sada</string>
+    <string name="import_folder_sync_help">Dodaje samo nove knjige. Ništa se ne uklanja s tvoje police.</string>
+    <string name="import_folder_change">Promijeni mapu</string>
+    <string name="import_folder_unlink">Prekini vezu s mapom</string>
+    <string name="import_folder_unlink_help">Tvoje knjige ostaju ovdje.</string>
+    <string name="import_scanning">Traženje knjiga…</string>
+    <string name="import_progress">Provjerene datoteke: %1$d od %2$d</string>
+    <string name="import_stop">Zaustavi</string>
+    <string name="import_stopping">Zaustavljanje…</string>
+    <string name="import_done_title">Uvoz je završen</string>
+    <string name="import_stopped_title">Uvoz je zaustavljen</string>
+    <string name="import_count_added">Dodano</string>
+    <string name="import_count_present">Već među tvojim knjigama</string>
+    <string name="import_count_removed">Preskočeno jer je ranije uklonjeno</string>
+    <string name="import_count_failed">Nije moguće dodati</string>
+    <string name="import_removed_help">Uklonjenu knjigu možeš vratiti tako da je dodaš putem „%1$s”.</string>
+    <string name="import_incomplete">Neke podmape nije bilo moguće provjeriti.</string>
+    <string name="import_none_found">U ovoj mapi nema EPUB ni PDF datoteka.</string>
+    <string name="import_folder_lost_title">Mapa nije dostupna</string>
+    <string name="import_folder_lost_body">Prosona više ne može otvoriti ovu mapu. Možda je premještena, preimenovana ili izbrisana ili joj je pristup ukinut. Tvoje su knjige i dalje ovdje. Ponovno poveži mapu za nastavak sinkronizacije.</string>
 </resources>

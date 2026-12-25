@@ -29,6 +29,7 @@ import app.dinle.R
 import app.dinle.core.model.Book
 import app.dinle.core.model.BookId
 import app.dinle.core.model.BookLanguage
+import app.dinle.core.pdf.PdfRejection
 import app.dinle.core.prosody.ProsodyPreset
 import app.dinle.core.tts.EngineKind
 import app.dinle.core.tts.PlaybackError
@@ -37,12 +38,20 @@ import app.dinle.core.tts.SleepTimer
 import app.dinle.data.AccentPalette
 import app.dinle.data.AppLanguage
 import app.dinle.data.AppTheme
+import app.dinle.importer.BatchProgress
+import app.dinle.importer.BatchSummary
+import app.dinle.importer.FailedFile
+import app.dinle.importer.ImportResult
 import app.dinle.playback.DowngradeReason
 import app.dinle.playback.EffectivePlaybackState
 import app.dinle.qa.ScreenAudit.flatten
 import app.dinle.ui.common.ConfirmRemoveDialog
 import app.dinle.ui.common.MiniPlayerBar
 import app.dinle.ui.common.MiniPlayerItem
+import app.dinle.ui.library.AddBookSheet
+import app.dinle.ui.library.FolderUnavailableDialog
+import app.dinle.ui.library.ImportProgressBar
+import app.dinle.ui.library.ImportSummarySheet
 import app.dinle.ui.nav.Navigator
 import app.dinle.ui.navigation.MainShell
 import app.dinle.ui.navigation.MainTab
@@ -149,6 +158,17 @@ class LayoutMatrixTest {
         val BOOK = Book(BookId("0123456789abcdef"), "Test", null, BookLanguage.EN, emptyList(), null, 2)
         val TRANSPORT = listOf(R.string.cd_previous_sentence, R.string.cd_play, R.string.cd_pause, R.string.cd_next_sentence)
 
+        val IMPORTED = BatchSummary(
+            added = 1888,
+            alreadyPresent = 12,
+            removedEarlier = 3,
+            failed = listOf(
+                FailedFile(BOOK.title, ImportResult.Rejected(PdfRejection.SCANNED_OR_EMPTY)),
+                FailedFile(BOOK.title, ImportResult.Failed("EpubException")),
+            ),
+            incomplete = true,
+        )
+
         val PLAYING = ListenState(PlaybackStatus.PLAYING, engine = EngineKind.QUALITY)
 
         val SURFACES: List<Surface> = ReaderMode.entries.map { mode ->
@@ -190,6 +210,16 @@ class LayoutMatrixTest {
             Surface("ConfirmDialog") { _ ->
                 ConfirmRemoveDialog(stringResource(R.string.font_delete_title), stringResource(R.string.pending_delete_body), onConfirm = {}, onDismiss = {})
             },
+            Surface("AddBook") { _ -> AddBookSheet(folder = null, onFiles = {}, onPickFolder = {}, onSync = {}, onUnlink = {}, onDismiss = {}) },
+            Surface("AddBook-linked") { _ -> AddBookSheet(BOOK.title, onFiles = {}, onPickFolder = {}, onSync = {}, onUnlink = {}, onDismiss = {}) },
+            // The widest counts a phone is likely to see.
+            Surface("ImportProgress") { _ -> AtBottom { ImportProgressBar(BatchProgress(done = 1888, total = 2000), onStop = {}) } },
+            Surface("ImportProgress-scanning") { _ -> AtBottom { ImportProgressBar(BatchProgress(), onStop = {}) } },
+            Surface("ImportProgress-stopping") { _ -> AtBottom { ImportProgressBar(BatchProgress(3, 9, stopping = true), onStop = {}) } },
+            Surface("ImportSummary") { _ -> ImportSummarySheet(IMPORTED, onDismiss = {}) },
+            Surface("ImportSummary-stopped") { _ -> ImportSummarySheet(BatchSummary(added = 1, stopped = true), onDismiss = {}) },
+            Surface("ImportSummary-empty") { _ -> ImportSummarySheet(BatchSummary(), onDismiss = {}) },
+            Surface("FolderUnavailable") { _ -> FolderUnavailableDialog(onPickFolder = {}, onDismiss = {}) },
             Surface("MiniPlayer") { _ -> AtBottom { MiniPlayerBar(MiniPlayerItem(BOOK, playing = true), onOpen = {}, onPlayPause = {}) } },
         )
 

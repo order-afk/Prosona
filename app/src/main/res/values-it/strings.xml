@@ -658,4 +658,31 @@
     <string name="cd_reader_modes">Modalità di lettura</string>
     <string name="cd_speaker_pill">Ora parla: %1$s</string>
     <string name="listen_quote_sentence">Cita questa frase</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Aggiungi libri</string>
+    <string name="import_files">Scegli file</string>
+    <string name="import_files_help">Uno o più file EPUB o PDF, anche da Download. Tieni premuto un file per selezionarne diversi.</string>
+    <string name="import_folder_link">Collega una cartella</string>
+    <string name="import_folder_link_help">Aggiunge i file EPUB e PDF di una cartella e delle sue sottocartelle. Android non consente di scegliere Download, ma una cartella al suo interno sì.</string>
+    <string name="import_folder_linked">Cartella collegata</string>
+    <string name="import_folder_sync">Sincronizza ora</string>
+    <string name="import_folder_sync_help">Aggiunge solo i libri nuovi. Nulla viene rimosso dalla tua libreria.</string>
+    <string name="import_folder_change">Cambia cartella</string>
+    <string name="import_folder_unlink">Scollega cartella</string>
+    <string name="import_folder_unlink_help">I tuoi libri restano nella libreria.</string>
+    <string name="import_scanning">Ricerca dei libri…</string>
+    <string name="import_progress">File controllati: %1$d di %2$d</string>
+    <string name="import_stop">Interrompi</string>
+    <string name="import_stopping">Interruzione in corso…</string>
+    <string name="import_done_title">Importazione completata</string>
+    <string name="import_stopped_title">Importazione interrotta</string>
+    <string name="import_count_added">Aggiunti</string>
+    <string name="import_count_present">Già nella tua libreria</string>
+    <string name="import_count_removed">Saltati, rimossi da te in passato</string>
+    <string name="import_count_failed">Impossibili da aggiungere</string>
+    <string name="import_removed_help">Per recuperare un libro rimosso, aggiungilo con “%1$s”.</string>
+    <string name="import_incomplete">Non è stato possibile controllare alcune sottocartelle.</string>
+    <string name="import_none_found">In questa cartella non ci sono file EPUB o PDF.</string>
+    <string name="import_folder_lost_title">Cartella non disponibile</string>
+    <string name="import_folder_lost_body">Prosona non riesce più ad aprire questa cartella. Forse è stata spostata, rinominata o eliminata, oppure l’accesso è stato revocato. I tuoi libri sono ancora nella libreria. Collega di nuovo la cartella per continuare a sincronizzare.</string>
 </resources>

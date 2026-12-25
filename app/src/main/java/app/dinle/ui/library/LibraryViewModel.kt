@@ -23,8 +23,13 @@ import app.dinle.domain.library.ShelfFilter
 import app.dinle.domain.library.ShelfQuery
 import app.dinle.domain.library.ShelfStatus
 import app.dinle.domain.library.StatusFilter
+import app.dinle.importer.BatchImporter
+import app.dinle.importer.BatchOutcome
+import app.dinle.importer.BatchProgress
+import app.dinle.importer.BatchState
 import app.dinle.importer.EpubImporter
 import app.dinle.importer.ImportResult
+import app.dinle.importer.LinkedFolder
 import app.dinle.playback.endSessionFor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,6 +86,10 @@ data class LibraryUiState(
     val message: LibraryMessage? = null,
     val hasVoices: Boolean = true,
     val shelfError: ShelfEditError? = null,
+    /** Issue #75: several files or the linked folder are being added. */
+    val batch: BatchProgress? = null,
+    val batchOutcome: BatchOutcome? = null,
+    val linkedFolder: LinkedFolder? = null,
 ) {
     /** Tells "empty library" from "no results". */
     val totalBooks: Int get() = library.size
@@ -99,6 +108,8 @@ private data class LibraryFlags(
     val message: LibraryMessage?,
     val hasVoices: Boolean,
     val shelfError: ShelfEditError?,
+    val batch: BatchState,
+    val linkedFolder: LinkedFolder?,
 )
 
 class LibraryViewModel(
@@ -110,6 +121,8 @@ class LibraryViewModel(
     models: Flow<List<InstalledModel>>,
     /** Deleting the book being listened to ends its session first ([delete]). */
     private val playback: PlaybackController,
+    private val batchImporter: BatchImporter,
+    linkedFolder: Flow<LinkedFolder?>,
 ) : ViewModel() {
     private val importing = MutableStateFlow(false)
     private val message = MutableStateFlow<LibraryMessage?>(null)
@@ -142,7 +155,10 @@ class LibraryViewModel(
         message,
         models.map { it.isNotEmpty() }.distinctUntilChanged(),
         shelfError,
-    ) { busy, msg, hasVoices, error -> LibraryFlags(busy, msg, hasVoices, error) }
+        combine(batchImporter.state, linkedFolder, ::Pair),
+    ) { busy, msg, hasVoices, error, (batch, folder) ->
+        LibraryFlags(busy || batch.progress != null, msg, hasVoices, error, batch, folder)
+    }
 
     val state: StateFlow<LibraryUiState> = combine(data, flags) { d, f ->
         LibraryUiState(
@@ -156,6 +172,9 @@ class LibraryViewModel(
             message = f.message,
             hasVoices = f.hasVoices,
             shelfError = f.shelfError,
+            batch = f.batch.progress,
+            batchOutcome = f.batch.outcome,
+            linkedFolder = f.linkedFolder,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
@@ -209,8 +228,27 @@ class LibraryViewModel(
         shelfError.value = null
     }
 
-    fun import(uri: Uri) {
-        if (importing.value) return
+    /** One file keeps its short message; more of them are a batch with progress and a summary. */
+    fun import(uris: List<Uri>) {
+        if (uris.size == 1) import(uris.single()) else if (!importing.value) batchImporter.importUris(uris)
+    }
+
+    fun linkFolder(uri: Uri) {
+        if (!importing.value) batchImporter.linkFolder(uri.toString())
+    }
+
+    fun syncFolder() {
+        if (!importing.value) batchImporter.sync()
+    }
+
+    fun unlinkFolder(): Unit = batchImporter.unlinkFolder()
+
+    fun stopBatch(): Unit = batchImporter.stop()
+
+    fun batchOutcomeShown(): Unit = batchImporter.outcomeShown()
+
+    private fun import(uri: Uri) {
+        if (importing.value || batchImporter.state.value.progress != null) return
         viewModelScope.launch {
             importing.value = true
             message.value = when (val result = importer.import(uri)) {

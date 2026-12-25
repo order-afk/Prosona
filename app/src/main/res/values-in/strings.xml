@@ -620,4 +620,31 @@
     <string name="cd_reader_modes">Mode pembaca</string>
     <string name="cd_speaker_pill">Sedang berbicara: %1$s</string>
     <string name="listen_quote_sentence">Kutip kalimat ini</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Tambah buku</string>
+    <string name="import_files">Pilih file</string>
+    <string name="import_files_help">Satu atau beberapa file EPUB atau PDF, juga dari Download. Tekan lama sebuah file untuk memilih beberapa.</string>
+    <string name="import_folder_link">Tautkan folder</string>
+    <string name="import_folder_link_help">Menambahkan file EPUB dan PDF dalam sebuah folder dan subfoldernya. Android tidak mengizinkan Download itu sendiri, tetapi folder di dalamnya bisa.</string>
+    <string name="import_folder_linked">Folder tertaut</string>
+    <string name="import_folder_sync">Sinkronkan sekarang</string>
+    <string name="import_folder_sync_help">Hanya menambahkan buku baru. Tidak ada yang dihapus dari daftar bukumu.</string>
+    <string name="import_folder_change">Ganti folder</string>
+    <string name="import_folder_unlink">Lepas tautan folder</string>
+    <string name="import_folder_unlink_help">Buku-bukumu tetap ada.</string>
+    <string name="import_scanning">Mencari buku…</string>
+    <string name="import_progress">File diperiksa: %1$d dari %2$d</string>
+    <string name="import_stop">Hentikan</string>
+    <string name="import_stopping">Menghentikan…</string>
+    <string name="import_done_title">Impor selesai</string>
+    <string name="import_stopped_title">Impor dihentikan</string>
+    <string name="import_count_added">Ditambahkan</string>
+    <string name="import_count_present">Sudah ada di daftar bukumu</string>
+    <string name="import_count_removed">Dilewati, pernah kamu hapus</string>
+    <string name="import_count_failed">Tidak bisa ditambahkan</string>
+    <string name="import_removed_help">Untuk mengembalikan buku yang dihapus, tambahkan lewat “%1$s”.</string>
+    <string name="import_incomplete">Beberapa subfolder tidak bisa diperiksa.</string>
+    <string name="import_none_found">Tidak ada file EPUB atau PDF di folder ini.</string>
+    <string name="import_folder_lost_title">Folder tidak tersedia</string>
+    <string name="import_folder_lost_body">Prosona tidak bisa lagi membuka folder ini. Mungkin foldernya dipindahkan, diganti namanya, atau dihapus, atau aksesnya dicabut. Buku-bukumu masih ada. Tautkan lagi foldernya untuk terus menyinkronkan.</string>
 </resources>

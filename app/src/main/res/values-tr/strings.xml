@@ -638,4 +638,31 @@
     <string name="cd_reader_modes">Okuma modu</string>
     <string name="cd_speaker_pill">Şimdi konuşan: %1$s</string>
     <string name="listen_quote_sentence">Bu cümleyi alıntıla</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Kitap ekle</string>
+    <string name="import_files">Dosya seç</string>
+    <string name="import_files_help">Bir veya daha fazla EPUB ya da PDF; Download klasöründen de olur. Birden çok dosya seçmek için bir dosyaya basılı tutun.</string>
+    <string name="import_folder_link">Klasör bağla</string>
+    <string name="import_folder_link_help">Bir klasördeki ve alt klasörlerindeki EPUB ve PDF dosyalarını ekler. Android, Download klasörünün kendisine izin vermez; içindeki bir klasör seçilebilir.</string>
+    <string name="import_folder_linked">Bağlı klasör</string>
+    <string name="import_folder_sync">Şimdi eşitle</string>
+    <string name="import_folder_sync_help">Yalnızca yeni kitapları ekler. Kitaplığınızdan hiçbir şey silinmez.</string>
+    <string name="import_folder_change">Klasörü değiştir</string>
+    <string name="import_folder_unlink">Klasör bağlantısını kaldır</string>
+    <string name="import_folder_unlink_help">Kitaplarınız kitaplıkta kalır.</string>
+    <string name="import_scanning">Kitaplar aranıyor…</string>
+    <string name="import_progress">Denetlenen dosya: %1$d / %2$d</string>
+    <string name="import_stop">Durdur</string>
+    <string name="import_stopping">Durduruluyor…</string>
+    <string name="import_done_title">İçe aktarma tamamlandı</string>
+    <string name="import_stopped_title">İçe aktarma durduruldu</string>
+    <string name="import_count_added">Eklenen</string>
+    <string name="import_count_present">Zaten kitaplığınızda</string>
+    <string name="import_count_removed">Atlanan (daha önce kaldırdığınız)</string>
+    <string name="import_count_failed">Eklenemeyen</string>
+    <string name="import_removed_help">Kaldırdığınız bir kitabı geri getirmek için “%1$s” ile ekleyin.</string>
+    <string name="import_incomplete">Bazı alt klasörler denetlenemedi.</string>
+    <string name="import_none_found">Bu klasörde EPUB veya PDF dosyası yok.</string>
+    <string name="import_folder_lost_title">Klasöre ulaşılamıyor</string>
+    <string name="import_folder_lost_body">Prosona bu klasörü artık açamıyor. Taşınmış, yeniden adlandırılmış veya silinmiş olabilir ya da erişim izni kaldırılmıştır. Kitaplarınız hâlâ kitaplıkta. Eşitlemeye devam etmek için klasörü yeniden bağlayın.</string>
 </resources>

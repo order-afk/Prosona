@@ -662,4 +662,31 @@
     <string name="cd_reader_modes">Režim čtečky</string>
     <string name="cd_speaker_pill">Právě mluví: %1$s</string>
     <string name="listen_quote_sentence">Citovat tuto větu</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Přidat knihy</string>
+    <string name="import_files">Vybrat soubory</string>
+    <string name="import_files_help">Jeden nebo více souborů EPUB či PDF, i ze složky Download. Podržením souboru jich vybereš víc.</string>
+    <string name="import_folder_link">Propojit složku</string>
+    <string name="import_folder_link_help">Přidá soubory EPUB a PDF ze složky a jejích podsložek. Android nepovoluje samotnou složku Download, ale složku uvnitř ano.</string>
+    <string name="import_folder_linked">Propojená složka</string>
+    <string name="import_folder_sync">Synchronizovat</string>
+    <string name="import_folder_sync_help">Přidá jen nové knihy. Z knihovny se nic neodstraní.</string>
+    <string name="import_folder_change">Změnit složku</string>
+    <string name="import_folder_unlink">Zrušit propojení</string>
+    <string name="import_folder_unlink_help">Tvoje knihy zůstanou v knihovně.</string>
+    <string name="import_scanning">Hledání knih…</string>
+    <string name="import_progress">Zkontrolované soubory: %1$d z %2$d</string>
+    <string name="import_stop">Zastavit</string>
+    <string name="import_stopping">Zastavování…</string>
+    <string name="import_done_title">Import dokončen</string>
+    <string name="import_stopped_title">Import zastaven</string>
+    <string name="import_count_added">Přidáno</string>
+    <string name="import_count_present">Už v knihovně</string>
+    <string name="import_count_removed">Přeskočeno, dříve odebráno tebou</string>
+    <string name="import_count_failed">Nepodařilo se přidat</string>
+    <string name="import_removed_help">Odebranou knihu vrátíš tak, že ji přidáš přes „%1$s“.</string>
+    <string name="import_incomplete">Některé podsložky se nepodařilo zkontrolovat.</string>
+    <string name="import_none_found">V této složce nejsou žádné soubory EPUB ani PDF.</string>
+    <string name="import_folder_lost_title">Složka není dostupná</string>
+    <string name="import_folder_lost_body">Prosona už tuto složku nemůže otevřít. Možná byla přesunuta, přejmenována nebo smazána, nebo byl odebrán přístup. Tvoje knihy jsou stále v knihovně. Chceš-li dál synchronizovat, propoj složku znovu.</string>
 </resources>

@@ -639,4 +639,31 @@
     <string name="cd_reader_modes">पढ़ने का तरीका</string>
     <string name="cd_speaker_pill">अभी की आवाज़: %1$s</string>
     <string name="listen_quote_sentence">यह वाक्य उद्धरण में सेव करें</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">किताबें जोड़ें</string>
+    <string name="import_files">फ़ाइलें चुनें</string>
+    <string name="import_files_help">एक या ज़्यादा EPUB या PDF फ़ाइलें, Download से भी। कई फ़ाइलें चुनने के लिए किसी फ़ाइल को दबाकर रखें।</string>
+    <string name="import_folder_link">फ़ोल्डर लिंक करें</string>
+    <string name="import_folder_link_help">किसी फ़ोल्डर और उसके सबफ़ोल्डर की EPUB और PDF फ़ाइलें जोड़ता है। Android ख़ुद Download को चुनने नहीं देता, लेकिन उसके अंदर का फ़ोल्डर चुना जा सकता है।</string>
+    <string name="import_folder_linked">लिंक किया हुआ फ़ोल्डर</string>
+    <string name="import_folder_sync">अभी सिंक करें</string>
+    <string name="import_folder_sync_help">सिर्फ़ नई किताबें जोड़ता है। आपकी लाइब्रेरी से कुछ नहीं हटता।</string>
+    <string name="import_folder_change">फ़ोल्डर बदलें</string>
+    <string name="import_folder_unlink">फ़ोल्डर अनलिंक करें</string>
+    <string name="import_folder_unlink_help">आपकी किताबें लाइब्रेरी में बनी रहेंगी।</string>
+    <string name="import_scanning">किताबें खोजी जा रही हैं…</string>
+    <string name="import_progress">जाँची गई फ़ाइलें: %2$d में से %1$d</string>
+    <string name="import_stop">रोकें</string>
+    <string name="import_stopping">रोका जा रहा है…</string>
+    <string name="import_done_title">इंपोर्ट पूरा हुआ</string>
+    <string name="import_stopped_title">इंपोर्ट रोका गया</string>
+    <string name="import_count_added">जोड़ी गईं</string>
+    <string name="import_count_present">पहले से आपकी लाइब्रेरी में</string>
+    <string name="import_count_removed">छोड़ी गईं, आपने पहले हटाई थीं</string>
+    <string name="import_count_failed">जोड़ी नहीं जा सकीं</string>
+    <string name="import_removed_help">हटाई हुई किताब वापस लाने के लिए उसे “%1$s” से जोड़ें।</string>
+    <string name="import_incomplete">कुछ सबफ़ोल्डर जाँचे नहीं जा सके।</string>
+    <string name="import_none_found">इस फ़ोल्डर में कोई EPUB या PDF फ़ाइल नहीं है।</string>
+    <string name="import_folder_lost_title">फ़ोल्डर उपलब्ध नहीं है</string>
+    <string name="import_folder_lost_body">Prosona अब यह फ़ोल्डर नहीं खोल सकता। हो सकता है कि इसे कहीं और ले जाया गया हो, इसका नाम बदला गया हो, इसे मिटा दिया गया हो या इसका ऐक्सेस हटा लिया गया हो। आपकी किताबें अब भी लाइब्रेरी में हैं। सिंक जारी रखने के लिए फ़ोल्डर फिर से लिंक करें।</string>
 </resources>

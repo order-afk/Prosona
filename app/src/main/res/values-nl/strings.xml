@@ -631,4 +631,31 @@
     <string name="cd_reader_modes">Leesmodus</string>
     <string name="cd_speaker_pill">Nu aan het woord: %1$s</string>
     <string name="listen_quote_sentence">Deze zin citeren</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Boeken toevoegen</string>
+    <string name="import_files">Bestanden kiezen</string>
+    <string name="import_files_help">Een of meer EPUB- of PDF-bestanden, ook uit Download. Houd een bestand ingedrukt om er meer te selecteren.</string>
+    <string name="import_folder_link">Map koppelen</string>
+    <string name="import_folder_link_help">Voegt de EPUB- en PDF-bestanden uit een map en de submappen toe. Android staat Download zelf niet toe, maar een map daarin werkt wel.</string>
+    <string name="import_folder_linked">Gekoppelde map</string>
+    <string name="import_folder_sync">Nu synchroniseren</string>
+    <string name="import_folder_sync_help">Voegt alleen nieuwe boeken toe. Er wordt niets uit je bibliotheek verwijderd.</string>
+    <string name="import_folder_change">Andere map kiezen</string>
+    <string name="import_folder_unlink">Map ontkoppelen</string>
+    <string name="import_folder_unlink_help">Je boeken blijven in de bibliotheek.</string>
+    <string name="import_scanning">Boeken zoeken…</string>
+    <string name="import_progress">Bestanden gecontroleerd: %1$d van %2$d</string>
+    <string name="import_stop">Stoppen</string>
+    <string name="import_stopping">Bezig met stoppen…</string>
+    <string name="import_done_title">Importeren voltooid</string>
+    <string name="import_stopped_title">Importeren gestopt</string>
+    <string name="import_count_added">Toegevoegd</string>
+    <string name="import_count_present">Al in je bibliotheek</string>
+    <string name="import_count_removed">Overgeslagen, eerder door jou verwijderd</string>
+    <string name="import_count_failed">Kon niet worden toegevoegd</string>
+    <string name="import_removed_help">Wil je een verwijderd boek terug, voeg het dan toe met ‘%1$s’.</string>
+    <string name="import_incomplete">Sommige submappen konden niet worden gecontroleerd.</string>
+    <string name="import_none_found">Er staan geen EPUB- of PDF-bestanden in deze map.</string>
+    <string name="import_folder_lost_title">Map niet beschikbaar</string>
+    <string name="import_folder_lost_body">Prosona kan deze map niet meer openen. Misschien is de map verplaatst, hernoemd of verwijderd, of is de toegang ingetrokken. Je boeken staan nog in de bibliotheek. Koppel de map opnieuw om te blijven synchroniseren.</string>
 </resources>

@@ -631,4 +631,31 @@
     <string name="cd_reader_modes">Lesemodus</string>
     <string name="cd_speaker_pill">Jetzt spricht: %1$s</string>
     <string name="listen_quote_sentence">Diesen Satz zitieren</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Bücher hinzufügen</string>
+    <string name="import_files">Dateien auswählen</string>
+    <string name="import_files_help">Eine oder mehrere EPUB- oder PDF-Dateien, auch aus Download. Halte eine Datei gedrückt, um mehrere auszuwählen.</string>
+    <string name="import_folder_link">Ordner verknüpfen</string>
+    <string name="import_folder_link_help">Fügt die EPUB- und PDF-Dateien aus einem Ordner und seinen Unterordnern hinzu. Android erlaubt Download selbst nicht, einen Ordner darin aber schon.</string>
+    <string name="import_folder_linked">Verknüpfter Ordner</string>
+    <string name="import_folder_sync">Jetzt abgleichen</string>
+    <string name="import_folder_sync_help">Fügt nur neue Bücher hinzu. Aus deiner Bibliothek wird nichts entfernt.</string>
+    <string name="import_folder_change">Ordner wechseln</string>
+    <string name="import_folder_unlink">Verknüpfung aufheben</string>
+    <string name="import_folder_unlink_help">Deine Bücher bleiben in der Bibliothek.</string>
+    <string name="import_scanning">Bücher werden gesucht…</string>
+    <string name="import_progress">Geprüfte Dateien: %1$d von %2$d</string>
+    <string name="import_stop">Stoppen</string>
+    <string name="import_stopping">Wird gestoppt…</string>
+    <string name="import_done_title">Import abgeschlossen</string>
+    <string name="import_stopped_title">Import gestoppt</string>
+    <string name="import_count_added">Hinzugefügt</string>
+    <string name="import_count_present">Schon in deiner Bibliothek</string>
+    <string name="import_count_removed">Übersprungen, von dir entfernt</string>
+    <string name="import_count_failed">Nicht hinzugefügt</string>
+    <string name="import_removed_help">Um ein entferntes Buch zurückzuholen, füge es über „%1$s“ hinzu.</string>
+    <string name="import_incomplete">Einige Unterordner konnten nicht geprüft werden.</string>
+    <string name="import_none_found">In diesem Ordner sind keine EPUB- oder PDF-Dateien.</string>
+    <string name="import_folder_lost_title">Ordner nicht verfügbar</string>
+    <string name="import_folder_lost_body">Prosona kann diesen Ordner nicht mehr öffnen. Vielleicht wurde er verschoben, umbenannt oder gelöscht, oder der Zugriff wurde entzogen. Deine Bücher sind weiterhin in der Bibliothek. Verknüpfe den Ordner neu, um weiter abzugleichen.</string>
 </resources>

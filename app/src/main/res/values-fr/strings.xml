@@ -648,4 +648,31 @@
     <string name="cd_reader_modes">Mode de lecture</string>
     <string name="cd_speaker_pill">Parle en ce moment : %1$s</string>
     <string name="listen_quote_sentence">Citer cette phrase</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Ajouter des livres</string>
+    <string name="import_files">Choisir des fichiers</string>
+    <string name="import_files_help">Un ou plusieurs fichiers EPUB ou PDF, même depuis Download. Appuie longuement sur un fichier pour en sélectionner plusieurs.</string>
+    <string name="import_folder_link">Associer un dossier</string>
+    <string name="import_folder_link_help">Ajoute les fichiers EPUB et PDF d’un dossier et de ses sous-dossiers. Android n’autorise pas Download lui-même, mais un dossier qui s’y trouve convient.</string>
+    <string name="import_folder_linked">Dossier associé</string>
+    <string name="import_folder_sync">Synchroniser</string>
+    <string name="import_folder_sync_help">Ajoute seulement les nouveaux livres. Rien n’est retiré de ta bibliothèque.</string>
+    <string name="import_folder_change">Changer de dossier</string>
+    <string name="import_folder_unlink">Dissocier le dossier</string>
+    <string name="import_folder_unlink_help">Tes livres restent dans la bibliothèque.</string>
+    <string name="import_scanning">Recherche de livres…</string>
+    <string name="import_progress">Fichiers vérifiés : %1$d sur %2$d</string>
+    <string name="import_stop">Arrêter</string>
+    <string name="import_stopping">Arrêt en cours…</string>
+    <string name="import_done_title">Importation terminée</string>
+    <string name="import_stopped_title">Importation arrêtée</string>
+    <string name="import_count_added">Ajoutés</string>
+    <string name="import_count_present">Déjà dans ta bibliothèque</string>
+    <string name="import_count_removed">Ignorés, car tu les avais retirés</string>
+    <string name="import_count_failed">Impossibles à ajouter</string>
+    <string name="import_removed_help">Pour retrouver un livre retiré, ajoute-le avec « %1$s ».</string>
+    <string name="import_incomplete">Certains sous-dossiers n’ont pas pu être vérifiés.</string>
+    <string name="import_none_found">Il n’y a aucun fichier EPUB ou PDF dans ce dossier.</string>
+    <string name="import_folder_lost_title">Dossier indisponible</string>
+    <string name="import_folder_lost_body">Prosona ne peut plus ouvrir ce dossier. Il a peut-être été déplacé, renommé ou supprimé, ou son accès a été retiré. Tes livres sont toujours dans la bibliothèque. Associe de nouveau le dossier pour continuer à synchroniser.</string>
 </resources>

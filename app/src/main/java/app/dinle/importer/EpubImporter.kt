@@ -14,6 +14,7 @@ import app.dinle.core.backup.Sha256
 import app.dinle.core.backup.TranslationTarget
 import app.dinle.core.epub.BookIndexer
 import app.dinle.core.epub.EpubArchive
+import app.dinle.core.epub.EpubException
 import app.dinle.core.format.BookFormat
 import app.dinle.core.language.LanguageProfile
 import app.dinle.core.model.Book
@@ -43,17 +44,23 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.zip.ZipException
 
 sealed interface ImportResult {
     data class Imported(val id: BookId) : ImportResult
     /** v1.3 spec §3.3: the EPUB of a pending (restored) book; its row, position, shelves, quotes and rules are kept. */
     data class Rehydrated(val id: BookId) : ImportResult
     data class Duplicate(val id: BookId) : ImportResult
-    data class Failed(val reason: String) : ImportResult
+
+    /** [unreadableBook]: the file itself is no valid EPUB, so reading it again would end the same way. */
+    data class Failed(val reason: String, val unreadableBook: Boolean = false) : ImportResult
 
     /** v1.6: a PDF that cannot become a book (encrypted, corrupted, scanned); each reason has its own message. */
     data class Rejected(val reason: PdfRejection) : ImportResult
 }
+
+/** One file of a folder sync: its [contentHash] once it could be read, and a null [result] for a book the user removed. */
+internal class SyncedImport(val contentHash: String?, val result: ImportResult?)
 
 /** v1.3 spec §4.2: outcome of linking a chosen EPUB to one pending book. */
 sealed interface LinkResult {
@@ -88,6 +95,8 @@ class EpubImporter(
      * tests that never re-index a book with saved marks.
      */
     private val bookmarks: BookmarkRepository? = null,
+    /** Issue #75: the books the user removed, so that a folder sync leaves them out. Null only in tests. */
+    private val ledger: ImportLedger? = null,
 ) {
     /** Serializes decide-then-write, so two imports of one EPUB cannot both insert or both rehydrate. */
     private val writeLock = Mutex()
@@ -97,19 +106,40 @@ class EpubImporter(
         return importFrom(name) { contentResolver.openInputStream(uri) }
     }
 
+    /** One of several files picked together. */
+    internal fun picked(uri: Uri): ImportFile = ImportFile(name = { displayName(uri) }, open = { contentResolver.openInputStream(uri) })
+
     /**
      * [import] from any stream source; JVM tests cannot build a Uri. [displayName] titles a PDF that has no usable
-     * title of its own.
+     * title of its own. The user asked for this very file, so a book they once removed is welcome back.
      */
-    internal suspend fun importFrom(displayName: String? = null, open: () -> InputStream?): ImportResult = withTmp { tmp ->
-        unreadableAs(ImportResult::Failed) {
-            val hash = copyHashing(open, tmp) ?: return@withTmp ImportResult.Failed(CANNOT_OPEN)
+    internal suspend fun importFrom(displayName: String? = null, open: () -> InputStream?): ImportResult {
+        val (hash, result) = importHashed(displayName, open) { false }
+        if (hash != null && result !is ImportResult.Failed && result !is ImportResult.Rejected) ledger?.forgetRemoved(hash)
+        return checkNotNull(result) { "only a sync leaves a file out" }
+    }
+
+    /** Issue #75: a file found by a folder sync. A book the user removed from the library is not brought back. */
+    internal suspend fun importSynced(displayName: String?, open: () -> InputStream?): SyncedImport {
+        val (hash, result) = importHashed(displayName, open) { ledger?.isRemoved(it) == true }
+        return SyncedImport(hash, result)
+    }
+
+    /** The file's hash (null when it could not be read) and what became of it (null when [leaveOut] said so). */
+    private suspend fun importHashed(
+        displayName: String?,
+        open: () -> InputStream?,
+        leaveOut: suspend (hash: String) -> Boolean,
+    ): Pair<String?, ImportResult?> = withTmp { tmp ->
+        unreadableAs({ null to ImportResult.Failed(it) }) {
+            val hash = copyHashing(open, tmp) ?: return@withTmp null to ImportResult.Failed(CANNOT_OPEN)
             val id = BookId(BackupFormat.bookIdFor(hash))
             writeLock.withLock {
-                when (books.isEpubMissing(id)) {
+                hash to when (books.isEpubMissing(id)) {
                     false -> ImportResult.Duplicate(id)
                     true -> rehydrate(id, tmp, hash)?.let { ImportResult.Failed(it) } ?: ImportResult.Rehydrated(id)
-                    null -> importNew(id, tmp, hash, displayName)
+                    // After the library: [delete] notes the hash before the row goes, so no moment lets the book back in.
+                    null -> if (leaveOut(hash)) null else importNew(id, tmp, hash, displayName)
                 }
             }
         }
@@ -262,14 +292,26 @@ class EpubImporter(
         return targets
     }
 
-    /** Also for a pending book: it has no EPUB (filePath ""), so only the row and any cover go. */
+    /**
+     * Also for a pending book: it has no EPUB (filePath ""), so only the row and any cover go. Issue #75: its content
+     * hash is noted, or the next folder sync would add the book again.
+     */
     suspend fun delete(id: BookId) = withContext(Dispatchers.IO) {
         val path = books.filePath(id)
+        ledger?.let { l -> (books.contentHash(id) ?: hashOfStored(path))?.let { l.addRemoved(it) } }
         books.delete(id)
         cache.invalidate(id)
         path?.takeIf { it.isNotEmpty() }?.let { File(it).delete() }
         coverFile(id).delete()
         pdf?.deleteDerived(id)
+    }
+
+    /** For a book from before v1.3 that ContentHashBackfill has not reached yet. */
+    private fun hashOfStored(path: String?): String? = try {
+        path?.let { File(it).inputStream().use(Sha256::hex) }
+    } catch (e: IOException) {
+        Log.w(TAG, "removed book not hashed", e)
+        null
     }
 
     private suspend fun <T> withTmp(block: suspend (File) -> T): T = withContext(Dispatchers.IO) {
@@ -294,7 +336,12 @@ class EpubImporter(
         } catch (e: Exception) {
             target.delete()
             pdf?.deleteDerived(id)
-            return ImportResult.Failed(e.message ?: e.javaClass.simpleName)
+            return ImportResult.Failed(e.message ?: e.javaClass.simpleName, unreadableBook = e is EpubException || e is ZipException)
+        } catch (e: VirtualMachineError) {
+            // A stack or heap overflow on a hostile file, as PdfBoxDocumentReader handles for PDFs: the batch goes on.
+            target.delete()
+            pdf?.deleteDerived(id)
+            return ImportResult.Failed(e.javaClass.simpleName)
         }
         books.upsert(book, target.path, System.currentTimeMillis(), contentHash = hash)
         onTextChanged(id)

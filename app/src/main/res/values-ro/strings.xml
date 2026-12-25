@@ -644,4 +644,31 @@
     <string name="cd_reader_modes">Mod de citire</string>
     <string name="cd_speaker_pill">Vorbește acum: %1$s</string>
     <string name="listen_quote_sentence">Citează propoziția</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Adaugă cărți</string>
+    <string name="import_files">Alege fișiere</string>
+    <string name="import_files_help">Unul sau mai multe fișiere EPUB sau PDF, și din Download. Ține apăsat pe un fișier ca să selectezi mai multe.</string>
+    <string name="import_folder_link">Asociază un dosar</string>
+    <string name="import_folder_link_help">Adaugă fișierele EPUB și PDF dintr-un dosar și din subdosarele lui. Android nu permite alegerea dosarului Download, dar un dosar din interiorul lui merge.</string>
+    <string name="import_folder_linked">Dosar asociat</string>
+    <string name="import_folder_sync">Sincronizează acum</string>
+    <string name="import_folder_sync_help">Adaugă doar cărți noi. Nimic nu se șterge din biblioteca ta.</string>
+    <string name="import_folder_change">Schimbă dosarul</string>
+    <string name="import_folder_unlink">Renunță la dosar</string>
+    <string name="import_folder_unlink_help">Cărțile tale rămân în bibliotecă.</string>
+    <string name="import_scanning">Se caută cărți…</string>
+    <string name="import_progress">Fișiere verificate: %1$d din %2$d</string>
+    <string name="import_stop">Oprește</string>
+    <string name="import_stopping">Se oprește…</string>
+    <string name="import_done_title">Import încheiat</string>
+    <string name="import_stopped_title">Import oprit</string>
+    <string name="import_count_added">Adăugate</string>
+    <string name="import_count_present">Deja în biblioteca ta</string>
+    <string name="import_count_removed">Omise, eliminate de tine mai demult</string>
+    <string name="import_count_failed">Nu au putut fi adăugate</string>
+    <string name="import_removed_help">Ca să readuci o carte eliminată, adaug-o cu „%1$s”.</string>
+    <string name="import_incomplete">Unele subdosare nu au putut fi verificate.</string>
+    <string name="import_none_found">În acest dosar nu sunt fișiere EPUB sau PDF.</string>
+    <string name="import_folder_lost_title">Dosar indisponibil</string>
+    <string name="import_folder_lost_body">Prosona nu mai poate deschide acest dosar. Poate a fost mutat, redenumit sau șters ori accesul a fost retras. Cărțile tale sunt în continuare în bibliotecă. Asociază din nou dosarul ca să continui sincronizarea.</string>
 </resources>

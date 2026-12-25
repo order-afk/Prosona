@@ -620,4 +620,31 @@
     <string name="cd_reader_modes">Chế độ đọc</string>
     <string name="cd_speaker_pill">Đang nói: %1$s</string>
     <string name="listen_quote_sentence">Trích câu này</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Thêm sách</string>
+    <string name="import_files">Chọn tệp</string>
+    <string name="import_files_help">Một hoặc nhiều tệp EPUB hay PDF, kể cả từ Download. Chạm và giữ một tệp để chọn nhiều tệp.</string>
+    <string name="import_folder_link">Liên kết thư mục</string>
+    <string name="import_folder_link_help">Thêm các tệp EPUB và PDF trong một thư mục và các thư mục con. Android không cho chọn chính thư mục Download, nhưng thư mục bên trong thì được.</string>
+    <string name="import_folder_linked">Thư mục đã liên kết</string>
+    <string name="import_folder_sync">Đồng bộ ngay</string>
+    <string name="import_folder_sync_help">Chỉ thêm sách mới. Không có gì bị xóa khỏi danh sách của bạn.</string>
+    <string name="import_folder_change">Đổi thư mục</string>
+    <string name="import_folder_unlink">Hủy liên kết thư mục</string>
+    <string name="import_folder_unlink_help">Sách của bạn vẫn được giữ lại.</string>
+    <string name="import_scanning">Đang tìm sách…</string>
+    <string name="import_progress">Tệp đã kiểm tra: %1$d trên %2$d</string>
+    <string name="import_stop">Dừng</string>
+    <string name="import_stopping">Đang dừng…</string>
+    <string name="import_done_title">Đã nhập xong</string>
+    <string name="import_stopped_title">Đã dừng nhập</string>
+    <string name="import_count_added">Đã thêm</string>
+    <string name="import_count_present">Đã có trong danh sách của bạn</string>
+    <string name="import_count_removed">Bỏ qua vì bạn đã xóa trước đây</string>
+    <string name="import_count_failed">Không thể thêm</string>
+    <string name="import_removed_help">Để lấy lại sách đã xóa, hãy thêm bằng “%1$s”.</string>
+    <string name="import_incomplete">Không thể kiểm tra một số thư mục con.</string>
+    <string name="import_none_found">Không có tệp EPUB hoặc PDF nào trong thư mục này.</string>
+    <string name="import_folder_lost_title">Không mở được thư mục</string>
+    <string name="import_folder_lost_body">Prosona không còn mở được thư mục này. Có thể thư mục đã bị di chuyển, đổi tên hoặc xóa, hoặc quyền truy cập đã bị thu hồi. Sách của bạn vẫn còn. Hãy liên kết lại thư mục để tiếp tục đồng bộ.</string>
 </resources>

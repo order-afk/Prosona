@@ -630,4 +630,31 @@
     <string name="cd_reader_modes">Lukutila</string>
     <string name="cd_speaker_pill">Nyt puhuu: %1$s</string>
     <string name="listen_quote_sentence">Lainaa tämä lause</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Lisää kirjoja</string>
+    <string name="import_files">Valitse tiedostot</string>
+    <string name="import_files_help">Yksi tai useampi EPUB- tai PDF-tiedosto, myös Download-kansiosta. Valitse useita pitämällä tiedostoa painettuna.</string>
+    <string name="import_folder_link">Linkitä kansio</string>
+    <string name="import_folder_link_help">Lisää kansion ja sen alikansioiden EPUB- ja PDF-tiedostot. Android ei salli itse Download-kansiota, mutta sen sisällä oleva kansio käy.</string>
+    <string name="import_folder_linked">Linkitetty kansio</string>
+    <string name="import_folder_sync">Synkronoi nyt</string>
+    <string name="import_folder_sync_help">Lisää vain uudet kirjat. Kirjastostasi ei poisteta mitään.</string>
+    <string name="import_folder_change">Vaihda kansio</string>
+    <string name="import_folder_unlink">Poista linkitys</string>
+    <string name="import_folder_unlink_help">Kirjasi pysyvät kirjastossa.</string>
+    <string name="import_scanning">Etsitään kirjoja…</string>
+    <string name="import_progress">Tarkistettuja tiedostoja: %1$d/%2$d</string>
+    <string name="import_stop">Pysäytä</string>
+    <string name="import_stopping">Pysäytetään…</string>
+    <string name="import_done_title">Tuonti valmis</string>
+    <string name="import_stopped_title">Tuonti pysäytetty</string>
+    <string name="import_count_added">Lisätty</string>
+    <string name="import_count_present">Jo kirjastossasi</string>
+    <string name="import_count_removed">Ohitettu, olet poistanut aiemmin</string>
+    <string name="import_count_failed">Ei voitu lisätä</string>
+    <string name="import_removed_help">Saat poistetun kirjan takaisin lisäämällä sen kohdasta ”%1$s”.</string>
+    <string name="import_incomplete">Joitakin alikansioita ei voitu tarkistaa.</string>
+    <string name="import_none_found">Tässä kansiossa ei ole EPUB- tai PDF-tiedostoja.</string>
+    <string name="import_folder_lost_title">Kansio ei ole käytettävissä</string>
+    <string name="import_folder_lost_body">Prosona ei voi enää avata tätä kansiota. Se on ehkä siirretty, nimetty uudelleen tai poistettu, tai sen käyttöoikeus on peruttu. Kirjasi ovat yhä kirjastossa. Jatka synkronointia linkittämällä kansio uudelleen.</string>
 </resources>

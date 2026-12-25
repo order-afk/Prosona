@@ -637,4 +637,31 @@
     <string name="cd_reader_modes">Læsetilstand</string>
     <string name="cd_speaker_pill">Taler nu: %1$s</string>
     <string name="listen_quote_sentence">Citér denne sætning</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Tilføj bøger</string>
+    <string name="import_files">Vælg filer</string>
+    <string name="import_files_help">En eller flere EPUB- eller PDF-filer, også fra Download. Hold en fil nede for at vælge flere.</string>
+    <string name="import_folder_link">Tilknyt en mappe</string>
+    <string name="import_folder_link_help">Tilføjer EPUB- og PDF-filerne i en mappe og dens undermapper. Android tillader ikke selve Download, men en mappe inde i den virker.</string>
+    <string name="import_folder_linked">Tilknyttet mappe</string>
+    <string name="import_folder_sync">Synkroniser nu</string>
+    <string name="import_folder_sync_help">Tilføjer kun nye bøger. Intet fjernes fra dit bibliotek.</string>
+    <string name="import_folder_change">Skift mappe</string>
+    <string name="import_folder_unlink">Fjern tilknytning</string>
+    <string name="import_folder_unlink_help">Dine bøger bliver i biblioteket.</string>
+    <string name="import_scanning">Leder efter bøger…</string>
+    <string name="import_progress">Kontrollerede filer: %1$d af %2$d</string>
+    <string name="import_stop">Stop</string>
+    <string name="import_stopping">Stopper…</string>
+    <string name="import_done_title">Import færdig</string>
+    <string name="import_stopped_title">Import stoppet</string>
+    <string name="import_count_added">Tilføjet</string>
+    <string name="import_count_present">Allerede i dit bibliotek</string>
+    <string name="import_count_removed">Sprunget over, fjernet af dig før</string>
+    <string name="import_count_failed">Kunne ikke tilføjes</string>
+    <string name="import_removed_help">Tilføj en fjernet bog med “%1$s” for at få den tilbage.</string>
+    <string name="import_incomplete">Nogle undermapper kunne ikke kontrolleres.</string>
+    <string name="import_none_found">Der er ingen EPUB- eller PDF-filer i denne mappe.</string>
+    <string name="import_folder_lost_title">Mappen er ikke tilgængelig</string>
+    <string name="import_folder_lost_body">Prosona kan ikke længere åbne denne mappe. Den kan være flyttet, omdøbt eller slettet, eller adgangen er trukket tilbage. Dine bøger er stadig i biblioteket. Tilknyt mappen igen for at fortsætte med at synkronisere.</string>
 </resources>
