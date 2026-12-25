@@ -27,10 +27,18 @@ class BrightnessControlsTest {
     }
 
     @Test
-    fun sliderShowsTheSlotWhileAutoIsOn() {
+    fun sliderFollowsThePhoneWhileAutoIsOn() {
         val auto = manual.copy(brightnessAuto = true)
-        assertEquals(0.7f, BrightnessControls.sliderValue(auto, Palette.PAPER))
-        assertEquals(0.2f, BrightnessControls.sliderValue(auto, Palette.NIGHT))
+        assertEquals(0.4f, BrightnessControls.shownValue(auto, Palette.PAPER, system = 0.4f))
+        assertEquals(0.4f, BrightnessControls.shownValue(auto, Palette.NIGHT, system = 0.4f))
+        assertEquals(0.7f, BrightnessControls.shownValue(manual, Palette.PAPER, system = 0.4f))
+    }
+
+    @Test
+    fun sliderShowsTheSlotWhenThePhoneDoesNotSay() {
+        val auto = manual.copy(brightnessAuto = true)
+        assertEquals(0.7f, BrightnessControls.shownValue(auto, Palette.PAPER, system = null))
+        assertEquals(0.2f, BrightnessControls.shownValue(auto, Palette.NIGHT, system = null))
     }
 
     @Test

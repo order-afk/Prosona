@@ -95,7 +95,9 @@ internal fun BrightnessSlider(
     val colors = MaterialTheme.colorScheme
     val palette = LocalPalette.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val stored by rememberUpdatedState(BrightnessControls.sliderValue(settings, palette))
+    // While auto is on the thumb stands where the phone's own brightness is, and moves with it.
+    val system = rememberSystemBrightness(follow = settings.brightnessAuto)
+    val stored by rememberUpdatedState(BrightnessControls.shownValue(settings, palette, system))
     val shown = hold.level ?: stored
     val auto by rememberUpdatedState(settings.brightnessAuto)
     val update by rememberUpdatedState(onUpdate)

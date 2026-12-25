@@ -21,6 +21,13 @@ object ReaderBrightness {
         return if (v.isNaN()) MAX else v.coerceIn(MIN, MAX)
     }
 
+    /** The top of the phone's own brightness setting, which starts at 1. */
+    const val SYSTEM_MAX: Int = 255
+
+    /** The phone's brightness setting [raw], on a 1..[max] scale, as a window level: both are linear light. Null when unset. */
+    fun ofSystem(raw: Int, max: Int): Float? =
+        if (raw < 0) null else clamp((raw - 1f) / (max.coerceAtLeast(SYSTEM_MAX) - 1f))
+
     /** Paper and Sepia share the light slot; Night and Black the dark one. */
     fun isLight(palette: Palette): Boolean = palette.isLight
 

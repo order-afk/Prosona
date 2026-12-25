@@ -13,9 +13,13 @@ import kotlin.math.sqrt
  */
 object BrightnessControls {
     /**
-     * The value the slider shows: the slot of the palette in force, also while auto is on, so the first touch starts
-     * from the level last chosen for this kind of theme.
+     * The value the slider shows: while auto is on the phone's own level [system], which is what the screen has, else
+     * the slot. Without a reading from the phone the slot stands in.
      */
+    fun shownValue(settings: Settings, palette: Palette, system: Float?): Float =
+        system.takeIf { settings.brightnessAuto } ?: sliderValue(settings, palette)
+
+    /** The manual level stored in the slot of the palette in force; kept while auto is on. */
     fun sliderValue(settings: Settings, palette: Palette): Float = if (ReaderBrightness.isLight(palette)) {
         ReaderBrightness.clamp(settings.lightBrightness, Settings.DEFAULT_LIGHT_BRIGHTNESS)
     } else {
