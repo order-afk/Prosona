@@ -57,10 +57,11 @@ fun externalStartMode(mode: ReaderMode, wasActive: Boolean, isActive: Boolean): 
 
 /**
  * Whether the reader's chrome (top bar, bottom bar) shows. LISTEN always shows it. READ toggles it with a tap in both
- * page modes. SYNC keeps the v1.4 rule: the list always shows it, pages toggle it with the middle tap.
+ * page modes. SYNC keeps the v1.4 rule: the list always shows it, pages toggle it with the middle tap. In [fullscreen]
+ * SYNC's list toggles it too: there the chrome covers the text instead of framing it.
  */
-fun readerChromeVisible(mode: ReaderMode, horizontal: Boolean, hidden: Boolean): Boolean = when (mode) {
+fun readerChromeVisible(mode: ReaderMode, horizontal: Boolean, hidden: Boolean, fullscreen: Boolean = false): Boolean = when (mode) {
     ReaderMode.LISTEN -> true
     ReaderMode.READ -> !hidden
-    ReaderMode.SYNC -> !horizontal || !hidden
+    ReaderMode.SYNC -> !(horizontal || fullscreen) || !hidden
 }

@@ -237,6 +237,17 @@ class SettingsRepositoryTest {
         assertEquals(0.6f, s.lightBrightness)
         assertEquals(0.3f, s.darkBrightness)
         assertTrue(s.brightnessStripExpanded)
+        assertFalse(s.fullscreenReading) // issue #75
+    }
+
+    @Test
+    fun fullscreenReadingIsStoredUnderItsKeyAndSurvivesARestart() {
+        val file = File(tmp.root, "settings.preferences_pb")
+        withRepository(file) { repo -> repo.update { it.copy(fullscreenReading = true) } }
+        assertEquals(true, withStore(file) { it.data.first() }[booleanPreferencesKey("fullscreen_reading")])
+        assertTrue(withRepository(file) { it.settings.first() }.fullscreenReading)
+        withRepository(file) { repo -> repo.update { it.copy(fullscreenReading = false) } }
+        assertFalse(withRepository(file) { it.settings.first() }.fullscreenReading)
     }
 
     @Test

@@ -7,6 +7,13 @@ All notable changes to Prosona are listed here. The format is based on
 This file starts with v1.8.0. Earlier notes are in [`docs/releases`](docs/releases) and on the
 [GitHub Releases](https://github.com/order-afk/Prosona/releases) page.
 
+## [Unreleased]
+
+### Added
+
+- Fullscreen reading (Text & theme, off by default): in Read and Sync the text fills the screen and the system bars are
+  hidden. A tap shows or hides the controls over the page without moving the text.
+
 ## [1.8.1] - 2026-12-24
 
 ### Added

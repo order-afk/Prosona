@@ -560,6 +560,8 @@
     <string name="cd_page_previous">Předchozí stránka</string>
     <string name="cd_page_next">Další stránka</string>
     <string name="cd_toggle_reader_controls">Zobrazit nebo skrýt ovládání čtečky</string>
+    <string name="reader_fullscreen">Celá obrazovka</string>
+    <string name="reader_fullscreen_help">Více místa pro text. Klepnutím na stránku zobrazíš nebo skryješ ovládání.</string>
     <string name="font_title">Písmo</string>
     <string name="font_import">Importovat písmo (.ttf / .otf)</string>
     <string name="font_section_custom">Moje písma</string>

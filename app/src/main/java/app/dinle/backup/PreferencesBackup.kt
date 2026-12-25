@@ -111,12 +111,15 @@ object PreferencesBackup {
         brightnessAuto = s.brightnessAuto,
         lightBrightness = s.lightBrightness.toDouble(),
         darkBrightness = s.darkBrightness.toDouble(),
+        fullscreenReading = s.fullscreenReading,
     )
 
     /**
      * v1.4 spec §7.2, as forgiving as [applyPreferences]: an unknown page-flip mode or a brightness outside
      * 0.01..1.0 leaves that setting alone. [customFontShas] are the custom fonts usable on this device after the
-     * restore's own fonts were adopted; the font id is resolved against them by [restoredFontId].
+     * restore's own fonts were adopted; the font id is resolved against them by [restoredFontId]. Fullscreen follows
+     * [restoredAccentPalette]'s rule: every build that wrote reader preferences without it had only the framed reader,
+     * so a missing value restores that (off).
      */
     fun applyReaderPreferences(settings: Settings, p: BackupReaderPreferences, customFontShas: Set<String>): Settings {
         var s = settings
@@ -125,6 +128,7 @@ object PreferencesBackup {
         p.brightnessAuto?.let { s = s.copy(brightnessAuto = it) }
         p.lightBrightness.brightness()?.let { s = s.copy(lightBrightness = it) }
         p.darkBrightness.brightness()?.let { s = s.copy(darkBrightness = it) }
+        s = s.copy(fullscreenReading = p.fullscreenReading ?: false)
         return s
     }
 

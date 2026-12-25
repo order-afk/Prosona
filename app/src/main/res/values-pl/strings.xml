@@ -573,6 +573,8 @@
     <string name="cd_page_previous">Poprzednia strona</string>
     <string name="cd_page_next">Następna strona</string>
     <string name="cd_toggle_reader_controls">Pokaż lub ukryj elementy sterujące czytnika</string>
+    <string name="reader_fullscreen">Pełny ekran</string>
+    <string name="reader_fullscreen_help">Więcej miejsca na tekst. Stuknij stronę, aby pokazać lub ukryć elementy sterujące.</string>
     <string name="font_title">Czcionka</string>
     <string name="font_import">Importuj czcionkę (.ttf / .otf)</string>
     <string name="font_section_custom">Moje czcionki</string>

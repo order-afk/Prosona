@@ -573,6 +573,8 @@
     <string name="cd_page_previous">Предыдущая страница</string>
     <string name="cd_page_next">Следующая страница</string>
     <string name="cd_toggle_reader_controls">Показать или скрыть элементы управления</string>
+    <string name="reader_fullscreen">Полный экран</string>
+    <string name="reader_fullscreen_help">Больше места для текста. Нажми на страницу, чтобы показать или скрыть элементы управления.</string>
     <string name="font_title">Шрифт</string>
     <string name="font_import">Добавить шрифт (.ttf / .otf)</string>
     <string name="font_section_custom">Мои шрифты</string>

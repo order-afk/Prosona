@@ -540,6 +540,8 @@
     <string name="cd_page_previous">Önceki sayfa</string>
     <string name="cd_page_next">Sonraki sayfa</string>
     <string name="cd_toggle_reader_controls">Okuyucu denetimlerini göster veya gizle</string>
+    <string name="reader_fullscreen">Tam ekran</string>
+    <string name="reader_fullscreen_help">Metne daha çok yer açar. Denetimleri göstermek veya gizlemek için sayfaya dokunun.</string>
     <string name="font_title">Font</string>
     <string name="font_import">Font içe aktar (.ttf / .otf)</string>
     <string name="font_section_custom">Özel Fontlarım</string>

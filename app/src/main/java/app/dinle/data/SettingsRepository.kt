@@ -88,6 +88,8 @@ data class Settings(
     /** Night and Black; always within ReaderBrightness.MIN..MAX. */
     val darkBrightness: Float = DEFAULT_DARK_BRIGHTNESS,
     val brightnessStripExpanded: Boolean = true,
+    /** Issue #75: Read and Sync use the whole screen (system bars hidden, chrome as an overlay). Off for every older install. */
+    val fullscreenReading: Boolean = false,
     /**
      * v1.5.0 spec §3.2: how books on INHERIT read dialogue; MULTI_VOICE or SINGLE_VOICE, never INHERIT. Spec v3 §4: a
      * missing key reads SINGLE_VOICE (Sona); [SonaDefaultMigration] resets an older stored value once, and a
@@ -189,6 +191,7 @@ private object Keys {
     val lightBrightness = floatPreferencesKey("light_brightness")
     val darkBrightness = floatPreferencesKey("dark_brightness")
     val brightnessStripExpanded = booleanPreferencesKey("brightness_strip_expanded")
+    val fullscreenReading = booleanPreferencesKey("fullscreen_reading")
     val defaultVoiceCastMode = stringPreferencesKey("default_voice_cast_mode")
     val defaultSkipDramaSpeakerCues = booleanPreferencesKey("default_skip_drama_speaker_cues")
     val prosodyPreset = stringPreferencesKey("prosody_preset")
@@ -236,6 +239,7 @@ private fun Preferences.toSettings(): Settings {
         lightBrightness = ReaderBrightness.clamp(this[Keys.lightBrightness] ?: d.lightBrightness, d.lightBrightness),
         darkBrightness = ReaderBrightness.clamp(this[Keys.darkBrightness] ?: d.darkBrightness, d.darkBrightness),
         brightnessStripExpanded = this[Keys.brightnessStripExpanded] ?: d.brightnessStripExpanded,
+        fullscreenReading = this[Keys.fullscreenReading] ?: d.fullscreenReading,
         defaultVoiceCastMode = VoiceCastMode.entries
             .firstOrNull { it.name == this[Keys.defaultVoiceCastMode] && it != VoiceCastMode.INHERIT } ?: d.defaultVoiceCastMode,
         defaultSkipDramaSpeakerCues = this[Keys.defaultSkipDramaSpeakerCues] ?: d.defaultSkipDramaSpeakerCues,
@@ -269,6 +273,7 @@ private fun MutablePreferences.write(settings: Settings) {
     this[Keys.lightBrightness] = ReaderBrightness.clamp(s.lightBrightness, Settings.DEFAULT_LIGHT_BRIGHTNESS)
     this[Keys.darkBrightness] = ReaderBrightness.clamp(s.darkBrightness, Settings.DEFAULT_DARK_BRIGHTNESS)
     this[Keys.brightnessStripExpanded] = s.brightnessStripExpanded
+    this[Keys.fullscreenReading] = s.fullscreenReading
     // INHERIT is a per-book value only; the global default is always a real mode.
     this[Keys.defaultVoiceCastMode] =
         (s.defaultVoiceCastMode.takeIf { it != VoiceCastMode.INHERIT } ?: Settings().defaultVoiceCastMode).name

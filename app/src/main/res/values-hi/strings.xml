@@ -541,6 +541,8 @@
     <string name="cd_page_previous">पिछला पेज</string>
     <string name="cd_page_next">अगला पेज</string>
     <string name="cd_toggle_reader_controls">पढ़ने के बटन दिखाएँ या छिपाएँ</string>
+    <string name="reader_fullscreen">फ़ुल स्क्रीन</string>
+    <string name="reader_fullscreen_help">टेक्स्ट के लिए ज़्यादा जगह। बटन दिखाने या छिपाने के लिए पेज पर टैप करें।</string>
     <string name="font_title">फ़ॉन्ट</string>
     <string name="font_import">फ़ॉन्ट जोड़ें (.ttf / .otf)</string>
     <string name="font_section_custom">मेरे फ़ॉन्ट</string>

@@ -557,6 +557,8 @@
     <string name="cd_page_previous">Prethodna stranica</string>
     <string name="cd_page_next">Sljedeća stranica</string>
     <string name="cd_toggle_reader_controls">Prikaži ili sakrij kontrole čitača</string>
+    <string name="reader_fullscreen">Cijeli zaslon</string>
+    <string name="reader_fullscreen_help">Više mjesta za tekst. Dodirni stranicu za prikaz ili skrivanje kontrola.</string>
     <string name="font_title">Font</string>
     <string name="font_import">Uvezi font (.ttf / .otf)</string>
     <string name="font_section_custom">Moji fontovi</string>

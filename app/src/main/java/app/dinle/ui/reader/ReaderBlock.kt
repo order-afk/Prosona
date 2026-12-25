@@ -104,6 +104,8 @@ fun ReaderBlock(
     showBullet: Boolean = true,
     /** v1.4 HORIZONTAL: where the block's Text sits, so the page can hit-test a long-press against [onLayout]'s result. */
     onTextPositioned: ((LayoutCoordinates) -> Unit)? = null,
+    /** Fullscreen list: TalkBack's way to do what a tap on the text does (the pager's pages carry their own). */
+    onToggleControls: (() -> Unit)? = null,
 ) {
     // Shared with the paginator's measurer (spec §3.2), so pages are measured with the style they are drawn with.
     val style = remember(kind, bookStyle) { readerBlockStyle(kind, bookStyle) }
@@ -114,6 +116,7 @@ fun ReaderBlock(
     val haptics = LocalHapticFeedback.current
     val longPress by rememberUpdatedState(onLongPress)
     val actionsLabel = stringResource(R.string.sentence_sheet_title)
+    val toggleLabel = stringResource(R.string.cd_toggle_reader_controls)
 
     // The previous playing range fades out over 150 ms; a new one is drawn at full alpha in the frame it arrives.
     // Tracked during composition (not in an effect) so the old rect is still drawn in that same frame.
@@ -140,7 +143,12 @@ fun ReaderBlock(
     }
     if (onTextPositioned != null) textModifier = textModifier.onGloballyPositioned(onTextPositioned)
     textModifier = textModifier
-        .semantics { customActions = listOf(CustomAccessibilityAction(actionsLabel) { longPress(0); true }) }
+        .semantics {
+            customActions = listOfNotNull(
+                CustomAccessibilityAction(actionsLabel) { longPress(0); true },
+                onToggleControls?.let { toggle -> CustomAccessibilityAction(toggleLabel) { toggle(); true } },
+            )
+        }
         .drawBehind {
             val g = geometry ?: return@drawBehind
             val l = g.result

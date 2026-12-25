@@ -139,6 +139,8 @@ internal fun ReaderPager(
     chromeVisible: Boolean,
     /** v1.4.0 polish: the confirmed cover page's spine index, if the book has one. */
     cover: Int?,
+    /** Fullscreen with the chrome showing: where the page row and the chip float; null keeps them on their band. */
+    overlay: PageOverlay? = null,
 ) {
     // Saveable here, above the pagination: rotation re-paginates (ChapterPages leaves composition meanwhile), and an
     // open "Go to page" dialog should survive it. ReaderScreen keys this per chapter, so a chapter change closes it.
@@ -154,6 +156,7 @@ internal fun ReaderPager(
             PagerChipsRow(
                 returnVisible = listen.active && !state.follow, onReturn = vm::returnToAudio,
                 modifier = Modifier.align(Alignment.BottomCenter),
+                overlay = overlay,
             )
         } else {
             ChapterPages(
@@ -162,6 +165,7 @@ internal fun ReaderPager(
                 chromeVisible = chromeVisible,
                 goToOpen = goToOpen,
                 cover = cover,
+                overlay = overlay,
             )
         }
     }
@@ -262,6 +266,7 @@ private fun ChapterPages(
     chromeVisible: Boolean,
     goToOpen: MutableState<Boolean>,
     cover: Int?,
+    overlay: PageOverlay?,
 ) {
     val chapterIndex = state.chapterIndex
     // Textless spine items are stepped over; before the first real chapter only the cover page, if there is one.
@@ -446,21 +451,24 @@ private fun ChapterPages(
             returnVisible = listen.active && !state.follow,
             onReturn = vm::returnToAudio,
             modifier = Modifier.align(Alignment.BottomCenter),
+            overlay = overlay,
         )
         // §14.3 the compact page row, an overlay over the band: it never resizes the pager, so a chrome toggle never
         // re-paginates (D14). Hidden chrome composes only the passive counter: the row takes no touches and has no
         // TalkBack node (§14.6 case 5). Drawn after the chips so the drag bubble stays on top.
         // The cover page keeps the band clean: one picture, no page numbers (its name is in the top bar).
         if (currentSlice != null && !isCover) {
-            CompactPageRow(
-                content = pageRowContent(chromeVisible, currentSlice, slices.size, pageReturn),
-                currentSlice = currentSlice,
-                maxWidth = PAGE_MAX_WIDTH,
-                onJump = { userJump(it, record = true) },
-                onReturnToPage = ::returnToPage,
-                onOpenGoTo = { goToOpen.value = true },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
+            PageRowSlot(overlay, Modifier.align(Alignment.BottomCenter)) { place ->
+                CompactPageRow(
+                    content = pageRowContent(chromeVisible, currentSlice, slices.size, pageReturn),
+                    currentSlice = currentSlice,
+                    maxWidth = PAGE_MAX_WIDTH,
+                    onJump = { userJump(it, record = true) },
+                    onReturnToPage = ::returnToPage,
+                    onOpenGoTo = { goToOpen.value = true },
+                    modifier = place,
+                )
+            }
         }
     }
 
@@ -497,15 +505,16 @@ private fun PagerColumn(pagerState: PagerState, pagerHeight: Dp, page: @Composab
 
 /**
  * §14.3: "Return to audio", centred 8 dp above the band (48 dp from the page area's bottom) in both chrome states, so
- * a chrome toggle never moves it. The floating "Back to page X" chip is gone (§14.2).
+ * a chrome toggle never moves it; only in fullscreen, where the chrome would cover it, it floats above that ([overlay]).
+ * The floating "Back to page X" chip is gone (§14.2).
  */
 @Composable
-private fun PagerChipsRow(returnVisible: Boolean, onReturn: () -> Unit, modifier: Modifier = Modifier) {
+private fun PagerChipsRow(returnVisible: Boolean, onReturn: () -> Unit, modifier: Modifier = Modifier, overlay: PageOverlay? = null) {
     UiDirection {
         ReturnPill(
-            visible = returnVisible,
+            visible = returnVisible && overlay?.chip != false,
             onClick = onReturn,
-            modifier = modifier.padding(bottom = PagerOverlayLayout.CHIPS_BOTTOM_DP.dp),
+            modifier = modifier.padding(bottom = overlay?.chipBottom ?: PagerOverlayLayout.CHIPS_BOTTOM_DP.dp),
         )
     }
 }

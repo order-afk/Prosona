@@ -37,6 +37,7 @@ import app.dinle.core.tts.SleepTimer
 import app.dinle.data.AccentPalette
 import app.dinle.data.AppLanguage
 import app.dinle.data.AppTheme
+import app.dinle.data.Settings
 import app.dinle.playback.DowngradeReason
 import app.dinle.playback.EffectivePlaybackState
 import app.dinle.qa.ScreenAudit.flatten
@@ -57,6 +58,7 @@ import app.dinle.ui.reader.MODE_SEGMENT_PADDING_DP
 import app.dinle.ui.reader.ReaderMode
 import app.dinle.ui.reader.ReaderModeBar
 import app.dinle.ui.reader.ReaderViewModel
+import app.dinle.ui.reader.TextThemeSheet
 import app.dinle.ui.reader.VoiceChoice
 import app.dinle.ui.settings.SettingsScreen
 import app.dinle.ui.theme.DinleTheme
@@ -179,6 +181,9 @@ class LayoutMatrixTest {
                     onOpenPronunciation = {},
                     onDismiss = {},
                 )
+            },
+            Surface("TextThemeSheet") { app ->
+                TextThemeSheet(Settings(fullscreenReading = true), remember { app.readerViewModel(BOOK.id) }, app.container.customFontRepository, BookLanguage.EN, onDismiss = {})
             },
             Surface("Settings") { app -> SettingsScreen(app.container, onBack = {}, onLicenses = {}, onModels = {}, onPronunciation = {}) },
             Surface(

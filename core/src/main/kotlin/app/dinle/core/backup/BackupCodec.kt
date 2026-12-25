@@ -240,13 +240,17 @@ object BackupCodec {
         ),
     )
 
-    private fun readerPreferencesToJson(p: BackupReaderPreferences): JsonObject = obj(
-        "pageFlipMode" to str(p.pageFlipMode),
-        "fontId" to str(p.fontId),
-        "brightnessAuto" to bool(p.brightnessAuto),
-        "lightBrightness" to num(p.lightBrightness),
-        "darkBrightness" to num(p.darkBrightness),
-    )
+    private fun readerPreferencesToJson(p: BackupReaderPreferences): JsonObject {
+        val v14: JsonObject = obj(
+            "pageFlipMode" to str(p.pageFlipMode),
+            "fontId" to str(p.fontId),
+            "brightnessAuto" to bool(p.brightnessAuto),
+            "lightBrightness" to num(p.lightBrightness),
+            "darkBrightness" to num(p.darkBrightness),
+        )
+        // Absent rather than null, as in preferencesToJson: files from before the key keep their bytes and hash.
+        return p.fullscreenReading?.let { JsonObject(v14.fields + ("fullscreenReading" to JsonBool(it))) } ?: v14
+    }
 
     private fun customFontToJson(f: BackupCustomFont): JsonObject = obj(
         "sha256" to str(f.sha256),
@@ -403,6 +407,7 @@ object BackupCodec {
         brightnessAuto = p.boolOrNull("brightnessAuto"),
         lightBrightness = p.doubleOrNull("lightBrightness"),
         darkBrightness = p.doubleOrNull("darkBrightness"),
+        fullscreenReading = p.boolOrNull("fullscreenReading"),
     )
 
     /** The checks :app relies on to name `fonts/<sha256>.<ext>` safely; finer value rules are :app's. */

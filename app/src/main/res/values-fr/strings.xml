@@ -548,6 +548,8 @@
     <string name="cd_page_previous">Page précédente</string>
     <string name="cd_page_next">Page suivante</string>
     <string name="cd_toggle_reader_controls">Afficher ou masquer les commandes de lecture</string>
+    <string name="reader_fullscreen">Plein écran</string>
+    <string name="reader_fullscreen_help">Plus de place pour le texte. Touche la page pour afficher ou masquer les commandes.</string>
     <string name="font_title">Police</string>
     <string name="font_import">Importer une police (.ttf / .otf)</string>
     <string name="font_section_custom">Mes polices</string>

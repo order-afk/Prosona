@@ -533,6 +533,8 @@
     <string name="cd_page_previous">Vorige pagina</string>
     <string name="cd_page_next">Volgende pagina</string>
     <string name="cd_toggle_reader_controls">Leesbediening tonen of verbergen</string>
+    <string name="reader_fullscreen">Volledig scherm</string>
+    <string name="reader_fullscreen_help">Meer ruimte voor de tekst. Tik op de pagina om de bediening te tonen of te verbergen.</string>
     <string name="font_title">Lettertype</string>
     <string name="font_import">Lettertype importeren (.ttf / .otf)</string>
     <string name="font_section_custom">Mijn lettertypen</string>

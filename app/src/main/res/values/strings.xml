@@ -548,6 +548,8 @@
     <string name="cd_page_previous">Previous page</string>
     <string name="cd_page_next">Next page</string>
     <string name="cd_toggle_reader_controls">Show or hide reader controls</string>
+    <string name="reader_fullscreen">Fullscreen</string>
+    <string name="reader_fullscreen_help">More room for the text. Tap the page to show or hide the controls.</string>
     <string name="font_title">Font</string>
     <string name="font_import">Import font (.ttf / .otf)</string>
     <string name="font_section_custom">My fonts</string>

@@ -219,6 +219,11 @@ data class BackupReaderPreferences(
     val lightBrightness: Double? = null,
     /** Reader window brightness for Night and Black. */
     val darkBrightness: Double? = null,
+    /**
+     * Fullscreen reading (issue #75); null for a file from before it existed, which restores as off. Written only when
+     * non-null, like [BackupPreferences.appTheme], so an older file keeps its exact bytes and payloadSha256.
+     */
+    val fullscreenReading: Boolean? = null,
 )
 
 /**

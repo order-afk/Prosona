@@ -125,4 +125,14 @@ class ReaderModeTest {
         assertTrue(readerChromeVisible(SYNC, horizontal = false, hidden = true))
         assertFalse(readerChromeVisible(SYNC, horizontal = true, hidden = true))
     }
+
+    @Test
+    fun inFullscreenSyncsListTogglesTheChromeTooAndListenStillAlwaysShowsIt() {
+        for (h in listOf(true, false)) {
+            assertFalse(readerChromeVisible(SYNC, h, hidden = true, fullscreen = true))
+            assertFalse(readerChromeVisible(READ, h, hidden = true, fullscreen = true))
+            assertTrue(readerChromeVisible(SYNC, h, hidden = false, fullscreen = true))
+            assertTrue(readerChromeVisible(LISTEN, h, hidden = true, fullscreen = true))
+        }
+    }
 }
