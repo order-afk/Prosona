@@ -15,8 +15,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,19 +33,20 @@ import app.dinle.data.Settings
  * v1.4 spec §5: the brightness strip under the reader's top bar: the auto toggle (v1.5.1: the vector sun button,
  * [SunToggle], in place of the `(A)`), an ember slider over [ReaderBrightness.MIN]..[ReaderBrightness.MAX]
  * ([BrightnessSlider]), and a collapse/expand chevron. An overlay: it never moves the text.
- * Reads the palette from `LocalPalette`; every change goes through [onUpdate] (ReaderViewModel.updateSettings).
+ * Reads the palette from `LocalPalette`; every change goes through [onUpdate] (ReaderViewModel.updateSettings), and
+ * [hold] carries the slider's level to the window until that change has landed.
  */
 @Composable
-fun BrightnessStrip(settings: Settings, onUpdate: ((Settings) -> Settings) -> Unit, modifier: Modifier = Modifier) {
+internal fun BrightnessStrip(settings: Settings, hold: ManualHold, onUpdate: ((Settings) -> Settings) -> Unit, modifier: Modifier = Modifier) {
     if (settings.brightnessStripExpanded) {
-        ExpandedStrip(settings, onUpdate, modifier)
+        ExpandedStrip(settings, hold, onUpdate, modifier)
     } else {
         CollapsedHandle(onExpand = { onUpdate { it.copy(brightnessStripExpanded = true) } }, modifier)
     }
 }
 
 @Composable
-private fun ExpandedStrip(settings: Settings, onUpdate: ((Settings) -> Settings) -> Unit, modifier: Modifier) {
+private fun ExpandedStrip(settings: Settings, hold: ManualHold, onUpdate: ((Settings) -> Settings) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     // Same surface and hairline as the top bar, so the strip reads as its lower half and the text never shows through.
     Row(
@@ -64,12 +63,13 @@ private fun ExpandedStrip(settings: Settings, onUpdate: ((Settings) -> Settings)
     ) {
         // v1.5.1 §2: the sun button replaces the (A): it shows the mode and one tap flips it. A slider touch that turns
         // auto off holds its manual face from the first frame (the write lands asynchronously).
-        val hold = remember { ManualHold() }
-        LaunchedEffect(settings) { hold.awaiting = false }
         SunToggle(
             auto = settings.brightnessAuto,
             face = SunIcon.face(settings.brightnessAuto, hold.held),
-            onToggle = { onUpdate(SunIcon::onTap) },
+            onToggle = {
+                hold.drop()
+                onUpdate(SunIcon::onTap)
+            },
         )
         BrightnessSlider(settings, onUpdate, hold, Modifier.weight(1f).padding(horizontal = 8.dp))
         IconButton(onClick = { onUpdate { it.copy(brightnessStripExpanded = false) } }) {

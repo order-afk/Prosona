@@ -78,4 +78,16 @@ class ReaderBrightnessTest {
         }
         assertEquals(base.copy(brightnessAuto = false), ReaderBrightness.withManual(base, Palette.PAPER, Float.NaN))
     }
+
+    @Test
+    fun thePhonesSettingBecomesAWindowLevel() {
+        assertEquals(ReaderBrightness.MIN, ReaderBrightness.ofSystem(1, 255))
+        assertEquals(ReaderBrightness.MIN, ReaderBrightness.ofSystem(0, 255))
+        assertEquals(0.5f, ReaderBrightness.ofSystem(128, 255))
+        assertEquals(1f, ReaderBrightness.ofSystem(255, 255))
+        assertEquals(1f, ReaderBrightness.ofSystem(4095, 4095)) // MIUI's stretched scale
+        assertEquals(1f, ReaderBrightness.ofSystem(2047, 255)) // above a scale nobody named
+        assertEquals(1f, ReaderBrightness.ofSystem(255, 0)) // a broken maximum
+        assertEquals(null, ReaderBrightness.ofSystem(-1, 255))
+    }
 }

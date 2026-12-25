@@ -188,9 +188,10 @@ fun ReaderScreen(
     val palette = settings.readerTheme.resolve(appPalette)
     SystemBarsFor(palette, appLight = appPalette.isLight)
     // v1.4 §5: the reader window's own brightness; restored to the system's when the reader leaves.
-    ReaderWindowBrightness(settings, palette)
+    val brightnessHold = remember { ManualHold() }
+    ReaderWindowBrightness(settings, palette, brightnessHold)
     DinleTheme(palette) {
-        ReaderContent(container, vm, onBack, onOpenModels)
+        ReaderContent(container, vm, brightnessHold, onBack, onOpenModels)
     }
 }
 
@@ -212,7 +213,13 @@ private fun SystemBarsFor(palette: Palette, appLight: Boolean) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReaderContent(container: AppContainer, vm: ReaderViewModel, onBack: () -> Unit, onOpenModels: () -> Unit) {
+private fun ReaderContent(
+    container: AppContainer,
+    vm: ReaderViewModel,
+    brightnessHold: ManualHold,
+    onBack: () -> Unit,
+    onOpenModels: () -> Unit,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val bookmarks by vm.bookmarks.collectAsStateWithLifecycle()
     val contents by vm.contents.collectAsStateWithLifecycle()
@@ -403,7 +410,9 @@ private fun ReaderContent(container: AppContainer, vm: ReaderViewModel, onBack: 
             }
             // v1.4 §5: an overlay below the pinned top bar; it never moves the text (D14). Part of the chrome; not on
             // the Listen stage, which has no text to light.
-            if (chromeVisible && mode != ReaderMode.LISTEN) BrightnessStrip(settings, vm::updateSettings, Modifier.align(Alignment.TopCenter))
+            if (chromeVisible && mode != ReaderMode.LISTEN) {
+                BrightnessStrip(settings, brightnessHold, vm::updateSettings, Modifier.align(Alignment.TopCenter))
+            }
         }
     }
 
