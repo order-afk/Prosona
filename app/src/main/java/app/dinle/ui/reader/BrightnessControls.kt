@@ -2,16 +2,16 @@ package app.dinle.ui.reader
 
 import app.dinle.data.Settings
 import app.dinle.ui.theme.Palette
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * v1.4 spec §5: the decisions behind the brightness strip and the window effect, kept pure so the floor, the slots
  * and the lifecycle rule are JVM-tested. [ReaderBrightness] owns the value rules; this file owns what the UI shows.
  */
 object BrightnessControls {
-    /** The slider's range: it starts at the floor, so no drag can ever reach 0 (edge case 3). */
-    val SLIDER_RANGE: ClosedFloatingPointRange<Float> = ReaderBrightness.MIN..ReaderBrightness.MAX
-
     /**
      * The value the slider shows: the slot of the palette in force, also while auto is on, so the first touch starts
      * from the level last chosen for this kind of theme.
@@ -40,25 +40,36 @@ object BrightnessControls {
     /** The `(A)` toggle: only the flag flips; both slots keep their values for when auto goes off again. */
     fun withAutoToggled(settings: Settings): Settings = settings.copy(brightnessAuto = !settings.brightnessAuto)
 
-    /** The slider's spoken value, 1..100 (the floor reads as 1 %, never 0 %). */
-    fun percent(value: Float): Int = (ReaderBrightness.clamp(value) * 100).roundToInt().coerceIn(1, 100)
+    /** The slider's spoken value, 1..100: where the thumb stands (the floor reads as 1 %, never 0 %). */
+    fun percent(value: Float): Int = (fractionOf(value) * 100).roundToInt().coerceIn(1, 100)
 
     /** v1.5.1 §2.2: the single-canvas slider's sizes, in dp: a 2 dp track and a plain round thumb in a 48 dp box. */
     const val SLIDER_TOUCH_HEIGHT_DP: Float = 48f
     const val SLIDER_TRACK_DP: Float = 2f
     const val SLIDER_THUMB_DP: Float = 20f
 
-    /** The slider value (floor..1) as the thumb's share of the track. */
+    /**
+     * The window level (floor..1) as the thumb's share of the track. `screenBrightness` is linear light, which the eye
+     * is not: spread evenly, everything the phone's own slider does below its middle sat in the first 8 % of this one.
+     * So the track follows the curve of Android's slider (Hybrid Log Gamma, SettingsLib's BrightnessUtils).
+     */
     fun fractionOf(value: Float): Float {
-        val v = ReaderBrightness.clamp(value)
-        return (v - ReaderBrightness.MIN) / (ReaderBrightness.MAX - ReaderBrightness.MIN)
+        val light = 12f * (ReaderBrightness.clamp(value) - ReaderBrightness.MIN) / (ReaderBrightness.MAX - ReaderBrightness.MIN)
+        val f = if (light <= 1f) HLG_R * sqrt(light) else HLG_A * ln(light - HLG_B) + HLG_C
+        return f.coerceIn(0f, 1f)
     }
 
     /** The inverse of [fractionOf]: a touch can never go below the floor, so the panel never goes fully dark. */
     fun valueAt(fraction: Float): Float {
         val f = if (fraction.isNaN()) 0f else fraction.coerceIn(0f, 1f)
-        return ReaderBrightness.clamp(ReaderBrightness.MIN + f * (ReaderBrightness.MAX - ReaderBrightness.MIN))
+        val light = if (f <= HLG_R) (f / HLG_R) * (f / HLG_R) else exp((f - HLG_C) / HLG_A) + HLG_B
+        return ReaderBrightness.clamp(ReaderBrightness.MIN + light / 12f * (ReaderBrightness.MAX - ReaderBrightness.MIN))
     }
+
+    private const val HLG_R: Float = 0.5f
+    private const val HLG_A: Float = 0.17883277f
+    private const val HLG_B: Float = 0.28466892f
+    private const val HLG_C: Float = 0.55991073f
 
     /**
      * v1.5.1 §2.4: what a slider touch (its first frame while auto is on, and its release), a TalkBack adjustment or

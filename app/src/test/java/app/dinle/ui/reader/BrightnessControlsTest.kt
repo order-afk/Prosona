@@ -13,9 +13,9 @@ class BrightnessControlsTest {
 
     @Test
     fun sliderRangeStartsAtTheFloorNotZero() {
-        assertEquals(ReaderBrightness.MIN, BrightnessControls.SLIDER_RANGE.start)
-        assertEquals(ReaderBrightness.MAX, BrightnessControls.SLIDER_RANGE.endInclusive)
-        assertTrue(BrightnessControls.SLIDER_RANGE.start > 0f)
+        assertEquals(ReaderBrightness.MIN, BrightnessControls.valueAt(0f))
+        assertEquals(ReaderBrightness.MAX, BrightnessControls.valueAt(1f), 1e-4f)
+        assertTrue(BrightnessControls.valueAt(0f) > 0f)
     }
 
     @Test
@@ -83,8 +83,19 @@ class BrightnessControlsTest {
     fun percentNeverReadsZero() {
         assertEquals(1, BrightnessControls.percent(0f))
         assertEquals(1, BrightnessControls.percent(ReaderBrightness.MIN))
-        assertEquals(60, BrightnessControls.percent(0.6f))
+        assertEquals(50, BrightnessControls.percent(BrightnessControls.valueAt(0.5f)))
         assertEquals(100, BrightnessControls.percent(1f))
         assertEquals(100, BrightnessControls.percent(Float.NaN))
+    }
+
+    /** Android's slider at 25 %, 50 % and 75 % gives 1/48, 1/12 and about 0.265 of full light; here the floor is added. */
+    @Test
+    fun trackFollowsAndroidsBrightnessCurve() {
+        fun level(light: Float) = ReaderBrightness.MIN + light * (ReaderBrightness.MAX - ReaderBrightness.MIN)
+        assertEquals(level(1f / 48f), BrightnessControls.valueAt(0.25f), 1e-4f)
+        assertEquals(level(1f / 12f), BrightnessControls.valueAt(0.5f), 1e-4f)
+        assertEquals(level(0.265f), BrightnessControls.valueAt(0.75f), 1e-3f)
+        val steps = (0..100).map { BrightnessControls.valueAt(it / 100f) }
+        assertTrue(steps.zipWithNext().all { (a, b) -> b > a })
     }
 }

@@ -40,7 +40,7 @@ import app.dinle.ui.reader.paging.ScrubberGeometry
 import app.dinle.ui.theme.LocalPalette
 import app.dinle.ui.theme.Palette
 
-/** One arrow key press moves the brightness by 5 percentage points. */
+/** One arrow key press moves the thumb by 5 percentage points of the track. */
 private const val KEY_STEP: Float = 0.05f
 
 /**
@@ -142,7 +142,7 @@ internal fun BrightnessSlider(
                     Key.DirectionLeft -> if (rtl) KEY_STEP else -KEY_STEP
                     else -> return@onKeyEvent false
                 }
-                hold.show((hold.level ?: stored) + step)
+                hold.show(BrightnessControls.valueAt(BrightnessControls.fractionOf(hold.level ?: stored) + step))
                 commit()
                 true
             }
@@ -150,9 +150,9 @@ internal fun BrightnessSlider(
             .semantics {
                 contentDescription = description
                 stateDescription = percent
-                progressBarRangeInfo = ProgressBarRangeInfo(shown, BrightnessControls.SLIDER_RANGE)
-                setProgress { value ->
-                    hold.show(value)
+                progressBarRangeInfo = ProgressBarRangeInfo(BrightnessControls.fractionOf(shown), 0f..1f)
+                setProgress { fraction ->
+                    hold.show(BrightnessControls.valueAt(fraction))
                     commit()
                     true
                 }
