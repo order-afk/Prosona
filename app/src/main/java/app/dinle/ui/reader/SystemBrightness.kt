@@ -27,12 +27,7 @@ internal fun rememberSystemBrightness(follow: Boolean): Float? {
     var level by remember(resolver, follow) { mutableStateOf(if (follow) resolver.systemBrightness() else null) }
     DisposableEffect(resolver, follow) {
         if (!follow) return@DisposableEffect onDispose { }
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                level = resolver.systemBrightness()
-            }
-        }
-        resolver.registerContentObserver(SystemSettings.getUriFor(SystemSettings.SCREEN_BRIGHTNESS), false, observer)
+        val observer = resolver.observeSystemBrightness { level = resolver.systemBrightness() }
         // It may have changed between the read above and the registration.
         level = resolver.systemBrightness()
         onDispose { resolver.unregisterContentObserver(observer) }
@@ -40,7 +35,16 @@ internal fun rememberSystemBrightness(follow: Boolean): Float? {
     return level
 }
 
-private fun ContentResolver.systemBrightness(): Float? =
+/** Calls [onChange] on the main thread whenever the phone's brightness setting moves; the caller unregisters it. */
+internal fun ContentResolver.observeSystemBrightness(onChange: () -> Unit): ContentObserver {
+    val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = onChange()
+    }
+    registerContentObserver(SystemSettings.getUriFor(SystemSettings.SCREEN_BRIGHTNESS), false, observer)
+    return observer
+}
+
+internal fun ContentResolver.systemBrightness(): Float? =
     ReaderBrightness.ofSystem(SystemSettings.getInt(this, SystemSettings.SCREEN_BRIGHTNESS, -1), systemBrightnessMax)
 
 /**
