@@ -7,6 +7,18 @@ All notable changes to Prosona are listed here. The format is based on
 This file starts with v1.8.0. Earlier notes are in [`docs/releases`](docs/releases) and on the
 [GitHub Releases](https://github.com/order-afk/Prosona/releases) page.
 
+## [Unreleased]
+
+### Changed
+
+- The reader is full screen: in Read and Sync the text fills the display, and a tap shows or hides the controls together
+  with the clock and battery. The text never moves when they do.
+- In Sync with scrolling, a tap no longer selects a sentence. Long-press it for "Listen from here", bookmarks and quotes.
+
+### Fixed
+
+- In landscape at large text sizes, the Sync controls no longer leave the text almost no room.
+
 ## [1.8.1] - 2026-12-24
 
 ### Added

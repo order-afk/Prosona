@@ -33,7 +33,7 @@ Everything else in this spec is for the implementer to build. No network access 
 | D11 | Model-import rejections become typed (`Rejection` cases) so the UI can show them in Turkish. This is the only change in `importer/` (§12.2). |
 | D12 | Legal texts stay in English: `licenses.md`, model cards and licence notices. The Licenses screen says so in the UI language. |
 | D13 | The debug-only `VoiceTestPanel` keeps its English literals in code. It is never in a release build, and its English sample sentences are test data. |
-| D14 | The reader's top bar is pinned. It does not hide on scroll, because the reader's viewport height must stay constant for FollowEffect, RestoreEffect and ViewportProbe. |
+| D14 | The reader's top bar is pinned. It does not hide on scroll, because the reader's viewport height must stay constant for FollowEffect, RestoreEffect and ViewportProbe. Since issue #75 it is an overlay over a full-screen viewport, and a tap hides it with the rest of the chrome; the viewport still never changes (v1.4 spec §3.4). |
 | D15 | There are no route transition animations. `NavHost` in `ui/nav/Navigator.kt` stays byte-for-byte as it is. |
 | D16 | Android 13+ per-app language is enabled with `res/xml/locales_config.xml` (en, tr), so a user can run Dinle in Turkish on an English phone, or the other way round. |
 
@@ -72,8 +72,8 @@ I2. **Reader mechanics are frozen.**
 - Block items keep the keys `"b$index"`. The trailing item keeps the key `"next"`, and `"empty"` stays as it is.
 - Inside a block item, the block's `Text` starts at the item's top edge: no top padding, no spacer and no header above it. Spacing goes between items (`verticalArrangement`) or at the bottom of an item.
 - Do not add vertical `contentPadding` to the reader `LazyColumn`. Horizontal padding may change.
-- Keep `FollowEffect` (band 15–75%, target 30%), `RestoreEffect` (`RESTORE_TOP_GAP` 48dp), `ManualSaveEffect` (800ms idle), `ViewportProbe`, `readViewport`, `BlockMarks`, `segmentIndexAt`, and the tap-to-select path exactly as they behave today.
-- The viewport height must not change while a chapter is shown. The top bar is pinned (D14), the dock is the same height in every state (§10.3), and the return pill and snackbars overlay the content without resizing it.
+- Keep `FollowEffect` (band 15–75%, target 30%), `RestoreEffect` (`RESTORE_TOP_GAP` 48dp), `ManualSaveEffect` (800ms idle), `ViewportProbe`, `readViewport`, `BlockMarks`, `segmentIndexAt`, and the tap-to-select path exactly as they behave today. (Issue #75 replaced the last: a tap shows or hides the chrome, a long-press selects. While the chrome shows, `FollowEffect`'s band stops at its edges.)
+- The viewport height must not change while a chapter is shown. The top bar is pinned (D14), the dock is the same height in every state (§10.3), and the return pill and snackbars overlay the content without resizing it. Since issue #75 the top bar and the dock do too (v1.4 spec §3.4).
 
 I3. **Existing playback paths only.** The UI calls `PlaybackController` methods and the existing `ReaderViewModel` methods. Engine changes go through `controller.switchEngine` (§12.3, `useEngine`). Speed is committed only when the slider is released. Skip, speed and engine switch keep going through the actor's `restartAt`; the UI never calls it directly.
 

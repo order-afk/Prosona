@@ -56,11 +56,7 @@ fun externalStartMode(mode: ReaderMode, wasActive: Boolean, isActive: Boolean): 
     if (mode == ReaderMode.READ && !wasActive && isActive) ReaderMode.SYNC else null
 
 /**
- * Whether the reader's chrome (top bar, bottom bar) shows. LISTEN always shows it. READ toggles it with a tap in both
- * page modes. SYNC keeps the v1.4 rule: the list always shows it, pages toggle it with the middle tap.
+ * Whether the reader's chrome (top bar, bottom bar) and the system bars show. LISTEN is all controls and always shows
+ * them; over the text of READ and SYNC a tap toggles them, in both page modes (issue #75).
  */
-fun readerChromeVisible(mode: ReaderMode, horizontal: Boolean, hidden: Boolean): Boolean = when (mode) {
-    ReaderMode.LISTEN -> true
-    ReaderMode.READ -> !hidden
-    ReaderMode.SYNC -> !horizontal || !hidden
-}
+fun readerChromeVisible(mode: ReaderMode, hidden: Boolean): Boolean = mode == ReaderMode.LISTEN || !hidden
