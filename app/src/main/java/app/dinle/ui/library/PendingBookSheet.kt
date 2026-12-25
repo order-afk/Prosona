@@ -204,7 +204,7 @@ fun PendingBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CountLine(label: String, count: Int, modifier: Modifier = Modifier) {
+internal fun CountLine(label: String, count: Int, modifier: Modifier = Modifier) {
     val locale = LocalResources.current.configuration.locales[0]
     val number = remember(count, locale) { NumberFormat.getIntegerInstance(locale).format(count) }
     Row(

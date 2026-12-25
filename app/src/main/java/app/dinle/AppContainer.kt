@@ -31,10 +31,13 @@ import app.dinle.data.repository.ShelfRepository
 import app.dinle.fonts.CustomFontRepository
 import app.dinle.fonts.CustomFontValidator
 import app.dinle.fonts.TypefaceProbe
+import app.dinle.importer.BatchImporter
 import app.dinle.importer.EpubImporter
+import app.dinle.importer.ImportLedger
 import app.dinle.importer.ModelImporter
 import app.dinle.importer.PdfBoxDocumentReader
 import app.dinle.importer.PdfImporter
+import app.dinle.importer.SafBookFolders
 import app.dinle.locale.AppLocaleController
 import app.dinle.playback.AudioTrackSink
 import app.dinle.playback.CastDefaults
@@ -168,7 +171,18 @@ class AppContainer(context: Context) {
             pdf = pdfImporter,
             // v1.6.2: a re-index (pipeline change) moves bookmarks and quotes along with the reading position.
             bookmarks = bookmarkRepository,
+            ledger = importLedger,
         )
+    }
+
+    /** Issue #75: the linked folder and the removed books. A file of its own: backups never see it. */
+    val importLedger: ImportLedger by lazy {
+        ImportLedger(File(appContext.filesDir, "import/ledger.json"), BuildConfig.VERSION_CODE)
+    }
+
+    /** Issue #75: several files or the linked folder, app-scoped so that opening a book does not end it. */
+    val batchImporter: BatchImporter by lazy {
+        BatchImporter(appScope, epubImporter, bookRepository, importLedger, SafBookFolders(appContext.contentResolver))
     }
 
     /** v1.5.0: the voice cast of every book (characters, who speaks where, the user's choices). */

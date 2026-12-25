@@ -626,4 +626,31 @@
     <string name="cd_reader_modes">Olvasó mód</string>
     <string name="cd_speaker_pill">Most beszél: %1$s</string>
     <string name="listen_quote_sentence">Mondat mentése idézetként</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Könyvek hozzáadása</string>
+    <string name="import_files">Fájlok kiválasztása</string>
+    <string name="import_files_help">Egy vagy több EPUB- vagy PDF-fájl, akár a Download mappából is. Több fájl kijelöléséhez tartsd nyomva az egyiket.</string>
+    <string name="import_folder_link">Mappa csatolása</string>
+    <string name="import_folder_link_help">Hozzáadja egy mappa és almappái EPUB- és PDF-fájljait. Az Android magát a Download mappát nem engedi, de egy benne lévő mappát igen.</string>
+    <string name="import_folder_linked">Csatolt mappa</string>
+    <string name="import_folder_sync">Szinkronizálás most</string>
+    <string name="import_folder_sync_help">Csak új könyveket ad hozzá. A könyvtáradból semmi sem törlődik.</string>
+    <string name="import_folder_change">Másik mappa</string>
+    <string name="import_folder_unlink">Mappa leválasztása</string>
+    <string name="import_folder_unlink_help">A könyveid a könyvtárban maradnak.</string>
+    <string name="import_scanning">Könyvek keresése…</string>
+    <string name="import_progress">Ellenőrzött fájlok: %1$d / %2$d</string>
+    <string name="import_stop">Leállítás</string>
+    <string name="import_stopping">Leállítás folyamatban…</string>
+    <string name="import_done_title">Importálás kész</string>
+    <string name="import_stopped_title">Importálás leállítva</string>
+    <string name="import_count_added">Hozzáadva</string>
+    <string name="import_count_present">Már a könyvtáradban van</string>
+    <string name="import_count_removed">Kihagyva, korábban eltávolítottad</string>
+    <string name="import_count_failed">Nem sikerült hozzáadni</string>
+    <string name="import_removed_help">Ha visszahoznál egy eltávolított könyvet, add hozzá itt: „%1$s”.</string>
+    <string name="import_incomplete">Néhány almappát nem sikerült ellenőrizni.</string>
+    <string name="import_none_found">Ebben a mappában nincs EPUB- vagy PDF-fájl.</string>
+    <string name="import_folder_lost_title">A mappa nem érhető el</string>
+    <string name="import_folder_lost_body">A Prosona már nem tudja megnyitni ezt a mappát. Lehet, hogy áthelyezték, átnevezték vagy törölték, vagy visszavonták a hozzáférést. A könyveid továbbra is a könyvtárban vannak. A szinkronizáláshoz csatold újra a mappát.</string>
 </resources>

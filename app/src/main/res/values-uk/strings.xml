@@ -675,4 +675,31 @@
     <string name="cd_reader_modes">Режим читання</string>
     <string name="cd_speaker_pill">Зараз говорить: %1$s</string>
     <string name="listen_quote_sentence">Зберегти речення як цитату</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Додати книги</string>
+    <string name="import_files">Вибрати файли</string>
+    <string name="import_files_help">Один або кілька файлів EPUB чи PDF, зокрема з Download. Утримуй файл, щоб вибрати кілька.</string>
+    <string name="import_folder_link">Під’єднати теку</string>
+    <string name="import_folder_link_help">Додає файли EPUB і PDF з теки та її підтек. Android не дозволяє вибрати саму теку Download, але теку в ній можна.</string>
+    <string name="import_folder_linked">Під’єднана тека</string>
+    <string name="import_folder_sync">Синхронізувати</string>
+    <string name="import_folder_sync_help">Додає лише нові книги. З твоєї бібліотеки нічого не зникає.</string>
+    <string name="import_folder_change">Змінити теку</string>
+    <string name="import_folder_unlink">Від’єднати теку</string>
+    <string name="import_folder_unlink_help">Твої книги залишаться в бібліотеці.</string>
+    <string name="import_scanning">Шукаємо книги…</string>
+    <string name="import_progress">Перевірено файлів: %1$d із %2$d</string>
+    <string name="import_stop">Зупинити</string>
+    <string name="import_stopping">Зупиняємо…</string>
+    <string name="import_done_title">Імпорт завершено</string>
+    <string name="import_stopped_title">Імпорт зупинено</string>
+    <string name="import_count_added">Додано</string>
+    <string name="import_count_present">Уже у твоїй бібліотеці</string>
+    <string name="import_count_removed">Пропущено: вилучені тобою раніше</string>
+    <string name="import_count_failed">Не вдалося додати</string>
+    <string name="import_removed_help">Щоб повернути вилучену книгу, додай її через «%1$s».</string>
+    <string name="import_incomplete">Деякі підтеки не вдалося перевірити.</string>
+    <string name="import_none_found">У цій теці немає файлів EPUB або PDF.</string>
+    <string name="import_folder_lost_title">Тека недоступна</string>
+    <string name="import_folder_lost_body">Prosona більше не може відкрити цю теку. Можливо, її перемістили, перейменували чи видалили або доступ до неї скасовано. Твої книги й далі в бібліотеці. Під’єднай теку знову, щоб синхронізувати далі.</string>
 </resources>

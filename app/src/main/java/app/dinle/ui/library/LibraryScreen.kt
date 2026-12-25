@@ -48,6 +48,7 @@ import app.dinle.AppContainer
 import app.dinle.R
 import app.dinle.core.model.BookId
 import app.dinle.data.LibraryViewMode
+import app.dinle.importer.BatchOutcome
 import app.dinle.ui.common.BOOK_IMPORT_TYPES
 import app.dinle.ui.common.NoVoicesBanner
 import app.dinle.ui.common.ConfirmRemoveDialog
@@ -72,6 +73,8 @@ fun LibraryScreen(container: AppContainer, navigator: Navigator) {
                     container.epubImporter,
                     container.modelRepository.observeModels(),
                     container.playback,
+                    container.batchImporter,
+                    container.importLedger.folder,
                 )
             }
         },
@@ -79,8 +82,10 @@ fun LibraryScreen(container: AppContainer, navigator: Navigator) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::import) }
-    val addBook = { if (!state.importing) picker.launch(BOOK_IMPORT_TYPES) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), vm::import)
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(vm::linkFolder) }
+    var addSheet by rememberSaveable { mutableStateOf(false) }
+    val addBook = { if (!state.importing) addSheet = true }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -164,6 +169,7 @@ fun LibraryScreen(container: AppContainer, navigator: Navigator) {
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
+            state.batch?.let { ImportProgressBar(it, onStop = vm::stopBatch) }
             Box(Modifier.weight(1f)) {
                 when {
                     state.totalBooks == 0 || state.items.isEmpty() -> MessageColumn(banner) {
@@ -185,6 +191,34 @@ fun LibraryScreen(container: AppContainer, navigator: Navigator) {
                 }
             }
         }
+    }
+
+    if (addSheet) {
+        // Closed first: the picker, the progress or the result takes the sheet's place.
+        val then = { action: () -> Unit ->
+            addSheet = false
+            action()
+        }
+        AddBookSheet(
+            folder = state.linkedFolder?.name,
+            onFiles = { then { filePicker.launch(BOOK_IMPORT_TYPES) } },
+            onPickFolder = { then { folderPicker.launch(null) } },
+            onSync = { then(vm::syncFolder) },
+            onUnlink = { then(vm::unlinkFolder) },
+            onDismiss = { addSheet = false },
+        )
+    }
+
+    when (val outcome = state.batchOutcome) {
+        is BatchOutcome.Finished -> ImportSummarySheet(outcome.summary, onDismiss = vm::batchOutcomeShown)
+        BatchOutcome.FolderUnavailable -> FolderUnavailableDialog(
+            onPickFolder = {
+                vm.batchOutcomeShown()
+                folderPicker.launch(null)
+            },
+            onDismiss = vm::batchOutcomeShown,
+        )
+        null -> Unit
     }
 
     // Looked up in the whole library, so changing the status under an active filter does not close the sheet.

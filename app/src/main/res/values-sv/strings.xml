@@ -639,4 +639,31 @@
     <string name="cd_reader_modes">Läsläge</string>
     <string name="cd_speaker_pill">Talar nu: %1$s</string>
     <string name="listen_quote_sentence">Citera meningen</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Lägg till böcker</string>
+    <string name="import_files">Välj filer</string>
+    <string name="import_files_help">En eller flera EPUB- eller PDF-filer, även från Download. Håll en fil intryckt för att välja flera.</string>
+    <string name="import_folder_link">Länka en mapp</string>
+    <string name="import_folder_link_help">Lägger till EPUB- och PDF-filerna i en mapp och dess undermappar. Android tillåter inte själva Download, men en mapp inuti den fungerar.</string>
+    <string name="import_folder_linked">Länkad mapp</string>
+    <string name="import_folder_sync">Synka nu</string>
+    <string name="import_folder_sync_help">Lägger bara till nya böcker. Inget tas bort från ditt bibliotek.</string>
+    <string name="import_folder_change">Byt mapp</string>
+    <string name="import_folder_unlink">Ta bort länken</string>
+    <string name="import_folder_unlink_help">Dina böcker finns kvar i biblioteket.</string>
+    <string name="import_scanning">Letar efter böcker…</string>
+    <string name="import_progress">Kontrollerade filer: %1$d av %2$d</string>
+    <string name="import_stop">Stoppa</string>
+    <string name="import_stopping">Stoppar…</string>
+    <string name="import_done_title">Importen är klar</string>
+    <string name="import_stopped_title">Importen stoppades</string>
+    <string name="import_count_added">Tillagda</string>
+    <string name="import_count_present">Finns redan i ditt bibliotek</string>
+    <string name="import_count_removed">Överhoppade, du har tagit bort dem</string>
+    <string name="import_count_failed">Kunde inte läggas till</string>
+    <string name="import_removed_help">Lägg till en borttagen bok med ”%1$s” om du vill ha den tillbaka.</string>
+    <string name="import_incomplete">Några undermappar kunde inte kontrolleras.</string>
+    <string name="import_none_found">Det finns inga EPUB- eller PDF-filer i den här mappen.</string>
+    <string name="import_folder_lost_title">Mappen är inte tillgänglig</string>
+    <string name="import_folder_lost_body">Prosona kan inte längre öppna mappen. Den kan ha flyttats, bytt namn eller tagits bort, eller så har åtkomsten dragits in. Dina böcker finns kvar i biblioteket. Länka mappen igen för att fortsätta synka.</string>
 </resources>

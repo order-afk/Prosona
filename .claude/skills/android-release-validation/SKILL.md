@@ -45,7 +45,7 @@ enforced.
 - Manifest requests exactly `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`,
   `POST_NOTIFICATIONS`. Library-merged `ACCESS_NETWORK_STATE` is stripped with `tools:node="remove"`.
 - Never `INTERNET`, `ACCESS_NETWORK_STATE`, `READ/WRITE/MANAGE_EXTERNAL_STORAGE` or `READ_MEDIA_*`. Enforced by
-  qa-gate 1.2 (source manifest), `release.yml` (`aapt2 dump permissions` on the signed APK) and
+  qa-gate (`scripts/check_permissions.py`: source manifests, then the merged ones after the build), `release.yml` (`aapt2 dump permissions` on the signed APK) and
   `fdroid-source-build.yml` (network ban plus the four required permissions). A new dependency that merges a
   permission must be stripped or rejected.
 - `dependenciesInfo { includeInApk = false; includeInBundle = false }`: no Google-encrypted metadata block.

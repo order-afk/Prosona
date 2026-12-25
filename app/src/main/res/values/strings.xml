@@ -646,4 +646,31 @@
     <string name="cd_reader_modes">Reader mode</string>
     <string name="cd_speaker_pill">Now speaking: %1$s</string>
     <string name="listen_quote_sentence">Quote this sentence</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Add books</string>
+    <string name="import_files">Choose files</string>
+    <string name="import_files_help">One or more EPUB or PDF files, from Download too. Touch and hold a file to select several.</string>
+    <string name="import_folder_link">Link a folder</string>
+    <string name="import_folder_link_help">Adds the EPUB and PDF files in a folder and its subfolders. Android does not allow Download itself, but a folder inside it works.</string>
+    <string name="import_folder_linked">Linked folder</string>
+    <string name="import_folder_sync">Sync now</string>
+    <string name="import_folder_sync_help">Adds new books only. Nothing is removed from your library.</string>
+    <string name="import_folder_change">Change folder</string>
+    <string name="import_folder_unlink">Unlink folder</string>
+    <string name="import_folder_unlink_help">Your books stay in the library.</string>
+    <string name="import_scanning">Looking for books…</string>
+    <string name="import_progress">Files checked: %1$d of %2$d</string>
+    <string name="import_stop">Stop</string>
+    <string name="import_stopping">Stopping…</string>
+    <string name="import_done_title">Import finished</string>
+    <string name="import_stopped_title">Import stopped</string>
+    <string name="import_count_added">Added</string>
+    <string name="import_count_present">Already in your library</string>
+    <string name="import_count_removed">Skipped, removed by you earlier</string>
+    <string name="import_count_failed">Could not be added</string>
+    <string name="import_removed_help">To bring back a removed book, add it with “%1$s”.</string>
+    <string name="import_incomplete">Some subfolders could not be checked.</string>
+    <string name="import_none_found">There are no EPUB or PDF files in this folder.</string>
+    <string name="import_folder_lost_title">Folder not available</string>
+    <string name="import_folder_lost_body">Prosona can no longer open this folder. It may have been moved, renamed or deleted, or access to it was withdrawn. Your books are still in the library. Link the folder again to keep syncing.</string>
 </resources>

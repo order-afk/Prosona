@@ -713,4 +713,31 @@
     <string name="cd_reader_modes">وضع القارئ</string>
     <string name="cd_speaker_pill">المتحدث الآن: %1$s</string>
     <string name="listen_quote_sentence">اقتباس هذه الجملة</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">إضافة كتب</string>
+    <string name="import_files">اختيار ملفات</string>
+    <string name="import_files_help">ملف EPUB أو PDF واحد أو أكثر، ومن Download أيضًا. اضغط مطوّلًا على ملف لتحديد عدة ملفات.</string>
+    <string name="import_folder_link">ربط مجلد</string>
+    <string name="import_folder_link_help">يضيف ملفات EPUB وPDF الموجودة في مجلد وفي مجلداته الفرعية. لا يسمح Android باختيار Download نفسه، لكن يمكنك اختيار مجلد داخله.</string>
+    <string name="import_folder_linked">المجلد المرتبط</string>
+    <string name="import_folder_sync">المزامنة الآن</string>
+    <string name="import_folder_sync_help">تُضاف الكتب الجديدة فقط، ولا يُزال شيء من مكتبتك.</string>
+    <string name="import_folder_change">تغيير المجلد</string>
+    <string name="import_folder_unlink">إلغاء ربط المجلد</string>
+    <string name="import_folder_unlink_help">تبقى كتبك في المكتبة.</string>
+    <string name="import_scanning">يجري البحث عن كتب…</string>
+    <string name="import_progress">الملفات التي فُحصت: %1$d من %2$d</string>
+    <string name="import_stop">إيقاف</string>
+    <string name="import_stopping">يجري الإيقاف…</string>
+    <string name="import_done_title">اكتمل الاستيراد</string>
+    <string name="import_stopped_title">توقّف الاستيراد</string>
+    <string name="import_count_added">أُضيفت</string>
+    <string name="import_count_present">موجودة في مكتبتك</string>
+    <string name="import_count_removed">تُركت لأنك أزلتها من قبل</string>
+    <string name="import_count_failed">تعذّرت إضافتها</string>
+    <string name="import_removed_help">لاستعادة كتاب أزلته، أضفه من «%1$s».</string>
+    <string name="import_incomplete">تعذّر فحص بعض المجلدات الفرعية.</string>
+    <string name="import_none_found">لا توجد ملفات EPUB أو PDF في هذا المجلد.</string>
+    <string name="import_folder_lost_title">المجلد غير متاح</string>
+    <string name="import_folder_lost_body">لم يعد بإمكان Prosona فتح هذا المجلد. ربما نُقل أو أُعيدت تسميته أو حُذف، أو أُلغي الوصول إليه. ما زالت كتبك في المكتبة. اربط المجلد من جديد لمتابعة المزامنة.</string>
 </resources>

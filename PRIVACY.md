@@ -1,6 +1,6 @@
 # Prosona privacy policy
 
-Last updated: 23 December 2026
+Last updated: 25 December 2026
 
 This policy covers **Prosona: EPUB & TTS Reader** for Android (`app.prosona`). It also covers versions up to 1.5.3, when
 the app was called Dinle (`app.dinle`).
@@ -20,6 +20,8 @@ All of this is kept in the app's private storage on your phone, where other apps
 - reading and listening times, the daily goal and streaks
 - pronunciation rules and the voices given to characters
 - fonts and voice packs you add
+- the book folder you link, if you link one: its address and name, and a list of the book files already read in it
+- fingerprints (SHA-256 hashes) of books you removed, so that a folder sync does not add them again
 - your settings
 
 The developer has no copy and no way to see any of it. Prosona also switches off Android's own cloud backup for its data
@@ -29,6 +31,11 @@ The developer has no copy and no way to see any of it. Prosona also switches off
 
 Prosona asks for no storage permission. It opens a book, font, voice pack or backup only when you pick it in
 Android's file picker, and it writes a backup or an export only to the place you choose there.
+
+In versions after 1.8.1 you can also link one folder in that picker. Prosona can then read it and its subfolders until you
+unlink it.
+It looks inside only when you link the folder or tap Sync, never in the background, and it changes nothing there. The
+folder and the list of removed books are never part of a backup.
 
 ## When something leaves the app
 
@@ -61,8 +68,9 @@ keep the app's internal messages private. It gives access to nothing.
 
 ## Deleting your data
 
-Remove a book, quote or voice pack inside the app, or uninstall Prosona to delete everything it stored. Backups and
-exports you saved elsewhere stay until you delete them.
+Remove a book, quote or voice pack inside the app, or uninstall Prosona to delete everything it stored. The fingerprint of
+a removed book stays until you import that book again or clear the app's data. Backups and exports you saved elsewhere stay
+until you delete them.
 
 ## Where you get the app
 

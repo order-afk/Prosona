@@ -644,4 +644,31 @@
     <string name="cd_reader_modes">Modo de leitura</string>
     <string name="cd_speaker_pill">Falando agora: %1$s</string>
     <string name="listen_quote_sentence">Citar esta frase</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Adicionar livros</string>
+    <string name="import_files">Escolher arquivos</string>
+    <string name="import_files_help">Um ou mais arquivos EPUB ou PDF, também de Download. Toque e segure um arquivo para selecionar vários.</string>
+    <string name="import_folder_link">Vincular uma pasta</string>
+    <string name="import_folder_link_help">Adiciona os arquivos EPUB e PDF de uma pasta e das subpastas dela. O Android não permite escolher Download, mas uma pasta dentro dela funciona.</string>
+    <string name="import_folder_linked">Pasta vinculada</string>
+    <string name="import_folder_sync">Sincronizar agora</string>
+    <string name="import_folder_sync_help">Adiciona só livros novos. Nada é removido da sua biblioteca.</string>
+    <string name="import_folder_change">Trocar de pasta</string>
+    <string name="import_folder_unlink">Desvincular pasta</string>
+    <string name="import_folder_unlink_help">Seus livros continuam na biblioteca.</string>
+    <string name="import_scanning">Procurando livros…</string>
+    <string name="import_progress">Arquivos verificados: %1$d de %2$d</string>
+    <string name="import_stop">Parar</string>
+    <string name="import_stopping">Parando…</string>
+    <string name="import_done_title">Importação concluída</string>
+    <string name="import_stopped_title">Importação interrompida</string>
+    <string name="import_count_added">Adicionados</string>
+    <string name="import_count_present">Já na sua biblioteca</string>
+    <string name="import_count_removed">Ignorados, removidos por você antes</string>
+    <string name="import_count_failed">Não foi possível adicionar</string>
+    <string name="import_removed_help">Para recuperar um livro removido, adicione-o com “%1$s”.</string>
+    <string name="import_incomplete">Não foi possível verificar algumas subpastas.</string>
+    <string name="import_none_found">Não há arquivos EPUB ou PDF nesta pasta.</string>
+    <string name="import_folder_lost_title">Pasta indisponível</string>
+    <string name="import_folder_lost_body">O Prosona não consegue mais abrir esta pasta. Ela pode ter sido movida, renomeada ou excluída, ou o acesso foi retirado. Seus livros continuam na biblioteca. Vincule a pasta de novo para continuar sincronizando.</string>
 </resources>

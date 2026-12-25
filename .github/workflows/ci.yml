@@ -36,6 +36,8 @@ jobs:
           python3 scripts/test_release_qa_speech.py
       - name: The bundled-voice gate refuses missing, damaged and leaked files
         run: python3 scripts/test_bundled_voices.py
+      - name: The permission gate refuses network and storage permissions
+        run: python3 scripts/test_check_permissions.py
 
   qa-gate:
     runs-on: ubuntu-latest

@@ -675,4 +675,31 @@
     <string name="cd_reader_modes">Режим чтения</string>
     <string name="cd_speaker_pill">Сейчас говорит: %1$s</string>
     <string name="listen_quote_sentence">Сохранить предложение как цитату</string>
+    <!-- Issue #75: several files, the linked folder and its sync -->
+    <string name="import_title">Добавить книги</string>
+    <string name="import_files">Выбрать файлы</string>
+    <string name="import_files_help">Один или несколько файлов EPUB или PDF, в том числе из Download. Удерживай файл, чтобы выбрать несколько.</string>
+    <string name="import_folder_link">Подключить папку</string>
+    <string name="import_folder_link_help">Добавляет файлы EPUB и PDF из папки и её подпапок. Android не разрешает выбрать саму папку Download, но папку внутри неё можно.</string>
+    <string name="import_folder_linked">Подключённая папка</string>
+    <string name="import_folder_sync">Синхронизировать</string>
+    <string name="import_folder_sync_help">Добавляет только новые книги. Из твоей библиотеки ничего не удаляется.</string>
+    <string name="import_folder_change">Сменить папку</string>
+    <string name="import_folder_unlink">Отключить папку</string>
+    <string name="import_folder_unlink_help">Твои книги останутся в библиотеке.</string>
+    <string name="import_scanning">Ищем книги…</string>
+    <string name="import_progress">Проверено файлов: %1$d из %2$d</string>
+    <string name="import_stop">Остановить</string>
+    <string name="import_stopping">Останавливаем…</string>
+    <string name="import_done_title">Импорт завершён</string>
+    <string name="import_stopped_title">Импорт остановлен</string>
+    <string name="import_count_added">Добавлено</string>
+    <string name="import_count_present">Уже в твоей библиотеке</string>
+    <string name="import_count_removed">Пропущено: удалены тобой раньше</string>
+    <string name="import_count_failed">Не удалось добавить</string>
+    <string name="import_removed_help">Чтобы вернуть удалённую книгу, добавь её через «%1$s».</string>
+    <string name="import_incomplete">Некоторые подпапки не удалось проверить.</string>
+    <string name="import_none_found">В этой папке нет файлов EPUB или PDF.</string>
+    <string name="import_folder_lost_title">Папка недоступна</string>
+    <string name="import_folder_lost_body">Prosona больше не может открыть эту папку. Возможно, её переместили, переименовали или удалили либо доступ к ней отозван. Твои книги по-прежнему в библиотеке. Подключи папку снова, чтобы продолжить синхронизацию.</string>
 </resources>

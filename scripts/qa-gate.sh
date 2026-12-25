@@ -40,27 +40,11 @@ else
   fail "Identity or dependenciesInfo check failed in app/build.gradle.kts"
 fi
 
-# 1.2 Offline-only manifest (XML-aware: allows tools:node="remove", forbids active network permissions)
-if python3 - << 'PY'
-import sys, xml.etree.ElementTree as ET
-NS_ANDROID = "{http://schemas.android.com/apk/res/android}"
-NS_TOOLS = "{http://schemas.android.com/tools}"
-FORBIDDEN = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
-root = ET.parse("app/src/main/AndroidManifest.xml").getroot()
-bad = []
-for el in root.findall("uses-permission"):
-    name = el.attrib.get(NS_ANDROID + "name", "")
-    node = el.attrib.get(NS_TOOLS + "node", "")
-    if name in FORBIDDEN and node != "remove":
-        bad.append(name)
-if bad:
-    print("Active forbidden permissions:", ", ".join(bad), file=sys.stderr)
-    sys.exit(1)
-PY
-then
-  pass "Manifest is offline-only (no active INTERNET or ACCESS_NETWORK_STATE)"
+# 1.2 No network and no storage permission, in any manifest of ours (what a library brings along is checked after the build)
+if python3 scripts/check_permissions.py $(git ls-files '*AndroidManifest.xml'); then
+  pass "Manifests request no network or storage permission"
 else
-  fail "Forbidden network permission found in AndroidManifest.xml"
+  fail "Forbidden network or storage permission in a manifest"
 fi
 
 # 1.3 :core module purity (zero android.* or com.tom_roush.*)
@@ -148,7 +132,20 @@ if [[ "$RC" -ne 0 ]]; then
   fi
 fi
 
-echo "=== 3. JUNIT TEST SUMMARY ==="
+echo "=== 3. MERGED MANIFEST ==="
+# With the libraries' own manifests, as the release workflow sees them in the APK.
+mapfile -t MERGED < <(find app/build/intermediates/merged_manifests -name AndroidManifest.xml)
+if [[ ${#MERGED[@]} -eq 0 ]]; then
+  echo "[FAIL] No merged manifest found after the build" >&2
+  exit 1
+fi
+if ! python3 scripts/check_permissions.py "${MERGED[@]}"; then
+  echo "[FAIL] A dependency brings a network or storage permission along" >&2
+  exit 1
+fi
+pass "Merged manifest requests no network or storage permission"
+
+echo "=== 4. JUNIT TEST SUMMARY ==="
 python3 - << 'PY'
 import glob, xml.etree.ElementTree as ET
 for module in ("core", "app"):

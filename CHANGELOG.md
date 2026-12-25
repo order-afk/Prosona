@@ -9,6 +9,13 @@ This file starts with v1.8.0. Earlier notes are in [`docs/releases`](docs/releas
 
 ## [Unreleased]
 
+### Added
+
+- Import several books at once: pick any number of EPUB and PDF files. A bar shows how far it is and can stop it, and a
+  summary lists what was added, what was there already and what could not be read.
+- Link a book folder and tap Sync to add its new books, subfolders included. Sync only adds: a file that leaves the folder
+  never takes a book, position, bookmark or quote with it. A book you removed stays away until you import it yourself.
+
 ### Changed
 
 - The reader is full screen: in Read and Sync the text fills the display, and a tap shows or hides the controls together
