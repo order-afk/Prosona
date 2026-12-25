@@ -14,8 +14,8 @@ import app.dinle.ui.reader.paging.pageRowContent
 
 /**
  * v1.5.1 §1: Scroll mode's `‹ x  ───●───  x / y` row: Pages mode's [CompactPageRow] and [GoToPageDialog], fed with
- * the Pages page map ([rememberReaderPages]) and the list's page ([ScrollPageMapper.pageAt]). The row is always the
- * interactive one, except in fullscreen with the chrome hidden ([interactive] false): the counter alone, as in Pages.
+ * the Pages page map ([rememberReaderPages]) and the list's page ([ScrollPageMapper.pageAt]). With the chrome hidden
+ * ([interactive] false) it is the counter alone, as in Pages.
  * Nothing is composed without a page map of at least two pages (§1.3), so there is never a dead `1 / 1` row. The caller
  * keys it per chapter, which closes the dialog.
  *
@@ -29,9 +29,9 @@ internal fun ScrollPageBand(
     jumpBack: ScrollJumpBackState,
     onJump: (Int) -> Unit,
     onReturnToPage: () -> Unit,
+    interactive: Boolean,
+    overlay: PageOverlay?,
     modifier: Modifier = Modifier,
-    interactive: Boolean = true,
-    overlay: PageOverlay? = null,
 ) {
     // Saveable: an open dialog survives rotation, which re-paginates (the row is briefly gone meanwhile).
     var goToOpen by rememberSaveable { mutableStateOf(false) }

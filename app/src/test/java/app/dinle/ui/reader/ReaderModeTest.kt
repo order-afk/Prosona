@@ -110,29 +110,14 @@ class ReaderModeTest {
 
     @Test
     fun listenAlwaysShowsChrome() {
-        for (h in listOf(true, false)) for (hidden in listOf(true, false)) assertTrue(readerChromeVisible(LISTEN, h, hidden))
+        for (hidden in listOf(true, false)) assertTrue(readerChromeVisible(LISTEN, hidden))
     }
 
     @Test
-    fun readTogglesChromeInBothPageModes() {
-        assertFalse(readerChromeVisible(READ, horizontal = false, hidden = true))
-        assertFalse(readerChromeVisible(READ, horizontal = true, hidden = true))
-        assertTrue(readerChromeVisible(READ, horizontal = false, hidden = false))
-    }
-
-    @Test
-    fun syncKeepsTheV14RuleScrollAlwaysShowsPagesToggle() {
-        assertTrue(readerChromeVisible(SYNC, horizontal = false, hidden = true))
-        assertFalse(readerChromeVisible(SYNC, horizontal = true, hidden = true))
-    }
-
-    @Test
-    fun inFullscreenSyncsListTogglesTheChromeTooAndListenStillAlwaysShowsIt() {
-        for (h in listOf(true, false)) {
-            assertFalse(readerChromeVisible(SYNC, h, hidden = true, fullscreen = true))
-            assertFalse(readerChromeVisible(READ, h, hidden = true, fullscreen = true))
-            assertTrue(readerChromeVisible(SYNC, h, hidden = false, fullscreen = true))
-            assertTrue(readerChromeVisible(LISTEN, h, hidden = true, fullscreen = true))
+    fun readAndSyncToggleIt() {
+        for (mode in listOf(READ, SYNC)) {
+            assertFalse(readerChromeVisible(mode, hidden = true))
+            assertTrue(readerChromeVisible(mode, hidden = false))
         }
     }
 }

@@ -1,16 +1,13 @@
 package app.dinle.ui.reader
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +42,7 @@ import kotlin.math.roundToInt
 
 /**
  * Spec §10.5: theme, text size and line spacing, applied live (recomposition and reflow only). v1.4 adds the font
- * picker ([fonts]: bundled plus imported) and page turning, issue #75 fullscreen; all are settings edits through [vm].
+ * picker ([fonts]: bundled plus imported) and page turning; both are settings edits through [vm].
  */
 @Composable
 fun TextThemeSheet(
@@ -73,7 +70,6 @@ fun TextThemeSheet(
             onLineHeight = vm::setLineHeight,
         )
         PageFlipChoice(settings.pageFlipMode) { mode -> vm.updateSettings { it.copy(pageFlipMode = mode) } }
-        FullscreenRow(settings.fullscreenReading) { on -> vm.updateSettings { it.copy(fullscreenReading = on) } }
     }
 
     if (pickerOpen) {
@@ -123,29 +119,6 @@ private fun CurrentFontRow(font: ReaderFont, onClick: () -> Unit) {
 private fun PageFlipChoice(selected: PageFlipMode, onSelect: (PageFlipMode) -> Unit) {
     SectionTitle(stringResource(R.string.reader_page_flip))
     AdaptiveSegments(PageFlipMode.entries.map { SegmentOption(it, stringResource(it.labelRes())) }, selected, onSelect)
-}
-
-/** Issue #75: Read and Sync on the whole screen. One switch node for TalkBack; the words wrap, the switch keeps its size. */
-@Composable
-private fun FullscreenRow(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp)
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(stringResource(R.string.reader_fullscreen), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(R.string.reader_fullscreen_help),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = null)
-    }
 }
 
 private fun PageFlipMode.labelRes(): Int = when (this) {

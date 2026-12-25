@@ -558,8 +558,6 @@
     <string name="cd_page_previous">Pagina precedente</string>
     <string name="cd_page_next">Pagina successiva</string>
     <string name="cd_toggle_reader_controls">Mostra o nascondi i comandi di lettura</string>
-    <string name="reader_fullscreen">Schermo intero</string>
-    <string name="reader_fullscreen_help">Più spazio per il testo. Tocca la pagina per mostrare o nascondere i comandi.</string>
     <string name="font_title">Carattere</string>
     <string name="font_import">Importa carattere (.ttf / .otf)</string>
     <string name="font_section_custom">I miei caratteri</string>

@@ -528,8 +528,6 @@
     <string name="cd_page_previous">Előző oldal</string>
     <string name="cd_page_next">Következő oldal</string>
     <string name="cd_toggle_reader_controls">Olvasó kezelőszerveinek megjelenítése vagy elrejtése</string>
-    <string name="reader_fullscreen">Teljes képernyő</string>
-    <string name="reader_fullscreen_help">Több hely a szövegnek. Koppints az oldalra a kezelőszervek megjelenítéséhez vagy elrejtéséhez.</string>
     <string name="font_title">Betűtípus</string>
     <string name="font_import">Betűtípus importálása (.ttf / .otf)</string>
     <string name="font_section_custom">Saját betűtípusok</string>

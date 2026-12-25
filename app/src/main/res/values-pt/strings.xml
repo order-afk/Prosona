@@ -544,8 +544,6 @@
     <string name="cd_page_previous">Página anterior</string>
     <string name="cd_page_next">Próxima página</string>
     <string name="cd_toggle_reader_controls">Mostrar ou ocultar os controles de leitura</string>
-    <string name="reader_fullscreen">Tela cheia</string>
-    <string name="reader_fullscreen_help">Mais espaço para o texto. Toque na página para mostrar ou ocultar os controles.</string>
     <string name="font_title">Fonte</string>
     <string name="font_import">Importar fonte (.ttf / .otf)</string>
     <string name="font_section_custom">Minhas fontes</string>

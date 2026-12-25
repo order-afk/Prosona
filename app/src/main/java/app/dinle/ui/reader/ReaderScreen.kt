@@ -2,7 +2,6 @@ package app.dinle.ui.reader
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,7 +74,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -154,13 +152,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** LazyColumn item 0 is the "previous chapter" row, so block b is item b + 1. */
 private const val FIRST_BLOCK_ITEM = 1
 private const val MANUAL_SAVE_IDLE_MS = 800L
-private const val FOLLOW_BAND_TOP = 0.15f
-private const val FOLLOW_BAND_BOTTOM = 0.75f
 private const val FOLLOW_TARGET = 0.30f
 private const val LAYOUT_WAIT_MS = 1_000L
 private val RESTORE_TOP_GAP = 48.dp
 
-/** The band under the fullscreen text, never higher than it: a line of text keeps its own TalkBack focus. */
+/** The band under the text, never higher than it: a line of text keeps its own TalkBack focus. */
 private val REVEAL_NODE_HEIGHT = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -290,20 +286,21 @@ private fun ReaderContent(
             vm.enterReader()
         }
     }
-    // HORIZONTAL's middle tap and READ's tap toggle the chrome; a new mode starts with it shown.
+    // A tap on the text (Pages: its middle) toggles the chrome; a new mode starts with it shown.
     var chromeHidden by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(mode) { chromeHidden = false }
-    // Issue #75: the text takes the whole screen and the chrome floats over it. Listen keeps its bars and its stage.
-    val fullscreen = settings.fullscreenReading
-    ReaderSystemBars(hidden = fullscreen && mode != ReaderMode.LISTEN)
-    val chromeVisible = readerChromeVisible(mode, horizontal, chromeHidden, fullscreen)
+    // Issue #75: the text takes the whole screen and the chrome floats over it; the system bars come and go with it. A
+    // chapter that failed to open has no text to tap, so its chrome stays.
+    val chromeVisible = readerChromeVisible(mode, hidden = chromeHidden && state.error == null)
     val toggleChrome = { chromeHidden = !chromeHidden }
-    val chromeInsets = fullscreenChromeInsets()
-    val textInsets = fullscreenTextInsets()
+    val multiWindow = inMultiWindow()
+    ReaderSystemBars(hidden = !chromeVisible && !multiWindow)
+    val chromeInsets = readerChromeInsets()
+    val textInsets = readerTextInsets(multiWindow)
     val density = LocalDensity.current
     val windowSize = LocalWindowInfo.current.containerSize
     val windowHeight = with(density) { windowSize.height.toDp() }
-    val barsSideBySide = fullscreen && with(density) { overlayBarsSideBySide(windowSize.width.toDp().value, windowHeight.value) }
+    val barsSideBySide = with(density) { overlayBarsSideBySide(windowSize.width.toDp().value, windowHeight.value) }
     // The audible (or last spoken) sentence's place in the displayed chapter: the dock's and the stage's bar.
     val progressRef = chapter?.let { if (listen.active) listen.current else vm.lastSpoken(it) }
     val chapterProgress = if (chapter != null && progressRef?.chapterIndex == chapter.chapterIndex && chapter.segments.isNotEmpty()) {
@@ -316,32 +313,27 @@ private fun ReaderContent(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            ChromeSlot(chromeVisible, onReveal = { chromeHidden = false }, overlay = fullscreen, order = -2f) {
+            ChromeSlot(chromeVisible, order = -2f) {
                 ReaderTopBar(
                     book, state.chapterIndex, cover, onBack,
                     onSearch = { sheet = ReaderSheet.Search },
                     onContents = { sheet = ReaderSheet.Contents },
                     onText = { sheet = ReaderSheet.Text },
-                    windowInsets = if (fullscreen) {
-                        chromeInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
-                    } else {
-                        TopAppBarDefaults.windowInsets
-                    },
+                    windowInsets = chromeInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
                 )
             }
         },
         bottomBar = {
-            if (book != null) ChromeSlot(chromeVisible, onReveal = { chromeHidden = false }, overlay = fullscreen, order = 1f) {
-                // Fullscreen insets the bars as one, so the dock and the mode bar sit clear of the edges side by side too.
-                val insets = if (fullscreen) {
-                    Modifier
+            if (book != null) ChromeSlot(chromeVisible, order = 1f) {
+                BottomBars(
+                    sideBySide = barsSideBySide && mode != ReaderMode.LISTEN,
+                    modeBar = { ReaderModeBar(mode, vm::setMode) },
+                    // Inset as one, so the dock and the mode bar sit clear of the edges side by side too.
+                    modifier = Modifier
                         .background(MaterialTheme.colorScheme.surface)
                         .blockTouches()
-                        .windowInsetsPadding(chromeInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                } else {
-                    Modifier
-                }
-                BottomBars(sideBySide = barsSideBySide && mode != ReaderMode.LISTEN, modeBar = { ReaderModeBar(mode, vm::setMode) }, modifier = insets) {
+                        .windowInsetsPadding(chromeInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+                ) {
                     when (mode) {
                         // The stage carries its own transport; only the mode bar stays docked.
                         ReaderMode.LISTEN -> Unit
@@ -372,23 +364,25 @@ private fun ReaderContent(
             }
         },
     ) { padding ->
-        // The Scaffold draws its bars over this content. Framed, the content keeps out from under them and their places
-        // stay reserved (D14); fullscreen, only the overlays look at the padding and the text never does.
-        val framed = if (fullscreen) Modifier else Modifier.padding(padding)
+        // The Scaffold draws its bars over this content, and only the overlays look at the padding: the text never does
+        // (D14).
         val returnWanted = !state.follow && listen.active
-        val plan = if (fullscreen) {
-            overlayPlan((windowHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()).value, returnWanted)
-        } else {
-            OverlayPlan.ALL
-        }
-        val pageOverlay = if (fullscreen && chromeVisible) {
+        val plan = overlayPlan((windowHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()).value, returnWanted)
+        val pageOverlay = if (chromeVisible) {
+            val textTop = with(density) { textInsets.getTop(this).toDp() }
             val textBottom = with(density) { textInsets.getBottom(this).toDp() }
-            PageOverlay(lift = (padding.calculateBottomPadding() - textBottom).coerceAtLeast(0.dp), row = plan.pageRow, chip = plan.returnChip)
+            val strip = if (plan.strip && settings.brightnessStripExpanded) STRIP_DP.dp else 0.dp
+            PageOverlay(
+                top = (padding.calculateTopPadding() + strip - textTop).coerceAtLeast(0.dp),
+                lift = (padding.calculateBottomPadding() - textBottom).coerceAtLeast(0.dp),
+                row = plan.pageRow,
+                chip = plan.returnChip,
+            )
         } else {
             null
         }
-        Box(Modifier.fillMaxSize().then(framed), contentAlignment = Alignment.TopCenter) {
-            if (fullscreen && !chromeVisible) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            if (!chromeVisible) {
                 RevealControlsNode(onReveal = { chromeHidden = false }, Modifier.align(Alignment.BottomCenter))
             }
             val error = state.error
@@ -397,7 +391,7 @@ private fun ReaderContent(
                     error,
                     onRetry = { vm.openChapter(state.chapterIndex) },
                     onBack = onBack,
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.padding(padding).align(Alignment.Center),
                 )
                 book == null || chapter == null -> Loading(Modifier.align(Alignment.Center))
                 else -> {
@@ -407,13 +401,12 @@ private fun ReaderContent(
                     )
                     // Under the Listen stage the text stays composed (its scroll, page and layouts survive, and Play still
                     // reads its viewport) but leaves the accessibility tree.
-                    // Fullscreen: whatever the text leaves of a tap (margins, the counter's band) toggles the chrome too.
-                    val area = if (fullscreen) {
-                        Modifier.pointerInput(Unit) { detectTapGestures { toggleChrome() } }.windowInsetsPadding(textInsets)
-                    } else {
-                        Modifier
-                    }
-                    Box(Modifier.fillMaxSize().then(area).then(if (mode == ReaderMode.LISTEN) Modifier.clearAndSetSemantics {} else Modifier)) {
+                    // Whatever the text leaves of a tap (margins, the counter's band) toggles the chrome too.
+                    val area = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) { detectTapGestures { toggleChrome() } }
+                        .windowInsetsPadding(textInsets)
+                    Box(area.then(if (mode == ReaderMode.LISTEN) Modifier.clearAndSetSemantics {} else Modifier)) {
                         // The canvas reads in the book's direction, not the app's: an Arabic book turns its pages to the
                         // left under an English UI, and an English one to the right under an Arabic UI.
                         BookDirection(book.language.isRtl) {
@@ -433,10 +426,8 @@ private fun ReaderContent(
                                 } else {
                                     ChapterList(
                                         book, state, chapter, listen, bookStyle, vm, probe, onBack, saved, cover,
-                                        // READ, and fullscreen SYNC: a tap on the text toggles the chrome (the pager's
-                                        // middle tap does the same); the sentence's actions stay on the long-press.
-                                        onBodyTap = if (mode == ReaderMode.READ || fullscreen) toggleChrome else null,
-                                        fullscreen = fullscreen,
+                                        // As the pager's middle tap; the sentence's actions are on the long-press.
+                                        onToggleChrome = toggleChrome,
                                         chromeVisible = chromeVisible,
                                         overlay = pageOverlay,
                                     )
@@ -453,7 +444,7 @@ private fun ReaderContent(
                             // v1.5.1: above the page band, as in HORIZONTAL, so it never covers the page row.
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .then(if (fullscreen) Modifier.windowInsetsPadding(textInsets) else Modifier)
+                                .windowInsetsPadding(textInsets)
                                 .padding(bottom = pageOverlay?.chipBottom ?: PagerOverlayLayout.CHIPS_BOTTOM_DP.dp),
                         )
                     }
@@ -477,24 +468,21 @@ private fun ReaderContent(
                     onOpenContents = { sheet = ReaderSheet.Contents },
                     onToggleBookmark = { heard?.let(vm::toggleBookmark) },
                     onQuote = { heard?.let(vm::openSentenceActions) },
-                    // Fullscreen: the text beneath is larger than the stage's own place, so its colour covers it all.
-                    modifier = if (fullscreen) Modifier.background(MaterialTheme.colorScheme.surface).blockTouches().padding(padding) else Modifier,
+                    // The text beneath is larger than the stage's own place, so its colour covers it all.
+                    modifier = Modifier.background(MaterialTheme.colorScheme.surface).blockTouches().padding(padding),
                 )
             }
             // v1.4 §5: an overlay below the pinned top bar; it never moves the text (D14). Part of the chrome; not on
             // the Listen stage, which has no text to light.
             if (chromeVisible && mode != ReaderMode.LISTEN && plan.strip) {
-                val place = if (fullscreen) {
-                    Modifier
-                        .padding(top = padding.calculateTopPadding())
-                        .windowInsetsPadding(textInsets.only(WindowInsetsSides.Horizontal))
-                        .readFirst(-1f)
-                        // The collapsed handle is a small tab in a clear row: the page beside it still takes taps.
-                        .then(if (settings.brightnessStripExpanded) Modifier.blockTouches() else Modifier)
-                } else {
-                    Modifier
-                }
-                BrightnessStrip(settings, brightnessHold, vm::updateSettings, Modifier.align(Alignment.TopCenter).then(place))
+                val place = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = padding.calculateTopPadding())
+                    .windowInsetsPadding(textInsets.only(WindowInsetsSides.Horizontal))
+                    .readFirst(-1f)
+                    // The collapsed handle is a small tab in a clear row: the page beside it still takes taps.
+                    .then(if (settings.brightnessStripExpanded) Modifier.blockTouches() else Modifier)
+                BrightnessStrip(settings, brightnessHold, vm::updateSettings, place)
             }
         }
     }
@@ -607,31 +595,13 @@ private fun PageFlipModeSwitchEffect(mode: PageFlipMode, vm: ReaderViewModel) {
 }
 
 /**
- * v1.4 §3.1 chrome (top bar, ListenBar) in HORIZONTAL. The Scaffold slot keeps its size whether shown or hidden, so
- * the page area never changes and hiding never re-paginates (D14); hidden, the bar fades out, leaves the
- * accessibility tree, and a tap on its place brings the chrome back instead of reaching the invisible buttons.
- * Visible (always, in VERTICAL) it is the bar exactly as before.
- *
- * Fullscreen ([overlay]): the slot's size means nothing to the text, so the hidden bar is gone and the page beneath
- * takes the tap. The bar now overlaps the text it used to border, so TalkBack is told its [order] around it.
+ * A bar of the reader's chrome, over the text. Its size means nothing to the text (D14), so hidden it is gone: the page
+ * beneath takes the tap, and TalkBack finds nothing here. It overlaps the page, so TalkBack is told its [order] around it.
  */
 @Composable
-private fun ChromeSlot(visible: Boolean, onReveal: () -> Unit, overlay: Boolean, order: Float, content: @Composable () -> Unit) {
-    if (overlay) {
-        AnimatedVisibility(visible, Modifier.readFirst(order), enter = fadeIn(tween(DurationShort)), exit = fadeOut(tween(DurationShort))) {
-            content()
-        }
-        return
-    }
-    val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(DurationShort), label = "chrome")
-    Box {
-        Box(Modifier.graphicsLayer { this.alpha = alpha }.then(if (visible) Modifier else Modifier.clearAndSetSemantics {})) {
-            content()
-        }
-        if (!visible) {
-            val reveal by rememberUpdatedState(onReveal)
-            Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { reveal() } })
-        }
+private fun ChromeSlot(visible: Boolean, order: Float, content: @Composable () -> Unit) {
+    AnimatedVisibility(visible, Modifier.readFirst(order), enter = fadeIn(tween(DurationShort)), exit = fadeOut(tween(DurationShort))) {
+        content()
     }
 }
 
@@ -641,7 +611,7 @@ private fun Modifier.readFirst(order: Float): Modifier = semantics {
     traversalIndex = order
 }
 
-/** [dock] over [modeBar]; beside it in a wide, short fullscreen window. */
+/** [dock] over [modeBar]; beside it in a wide, short window. */
 @Composable
 private fun BottomBars(sideBySide: Boolean, modeBar: @Composable () -> Unit, modifier: Modifier = Modifier, dock: @Composable () -> Unit) {
     if (sideBySide) {
@@ -658,7 +628,7 @@ private fun BottomBars(sideBySide: Boolean, modeBar: @Composable () -> Unit, mod
 }
 
 /**
- * Fullscreen with the chrome hidden leaves TalkBack and Switch Access no button at all, so the band under the text is
+ * The hidden chrome leaves TalkBack and Switch Access no button at all, so the band under the text is
  * one, read before the page. It takes no touches of its own: a finger on the band taps the page's handler.
  */
 @Composable
@@ -699,8 +669,7 @@ private fun ReaderTopBar(
     windowInsets: WindowInsets,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Pinned (D14): the viewport height must not change while a chapter is shown. In fullscreen the bar is an overlay and
-    // the viewport ignores it; there the height changes only when the Fullscreen setting itself is switched.
+    // D14: an overlay the viewport ignores, so its height never changes while a chapter is shown.
     TopAppBar(
         title = {
             Column {
@@ -840,11 +809,9 @@ private fun ChapterList(
     onBack: () -> Unit,
     savedStarts: Set<Int>,
     cover: Int?,
-    /** READ: what a tap on the text does instead of selecting the sentence; null keeps the selection tap. */
-    onBodyTap: (() -> Unit)? = null,
-    fullscreen: Boolean = false,
-    chromeVisible: Boolean = true,
-    overlay: PageOverlay? = null,
+    onToggleChrome: () -> Unit,
+    chromeVisible: Boolean,
+    overlay: PageOverlay?,
 ) {
     val listState = rememberLazyListState()
     // Book-derived titles are set in Literata too: they get the same shaping as the body (N8).
@@ -868,7 +835,7 @@ private fun ChapterList(
     RestoreEffect(state.restore, listState, layouts, topGapPx, vm)
     VerticalAnchorEffect(listState, layouts, chapter, topGapPx, vm)
     ManualSaveEffect(listState, chapter, layouts, vm, onDirty = { unsavedScroll = it }, isDirty = { unsavedScroll })
-    FollowEffect(listState, layouts, chapter, spoken.takeIf { listen.active && state.follow && state.restore == null })
+    FollowEffect(listState, layouts, chapter, spoken.takeIf { listen.active && state.follow && state.restore == null }, overlay)
 
     // v1.5.1 §1: the Pages page map for this same area, so `x / y` is the page Pages mode would show here.
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -876,13 +843,13 @@ private fun ChapterList(
         // The 40 dp band is always reserved under the list, as under the pager: the row showing up (page map ready,
         // two pages or more) never resizes the list or moves its text.
         Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
-            ChapterColumn(book, state, chapter, listen, vm, onBack, listState, layouts, bookStyle, blockGap, shaping, selected, spoken, savedStarts, cover, onBodyTap, onToggleControls = onBodyTap.takeIf { fullscreen })
+            ChapterColumn(book, state, chapter, listen, vm, onBack, listState, layouts, bookStyle, blockGap, shaping, selected, spoken, savedStarts, cover, onToggleChrome)
             Spacer(Modifier.fillMaxWidth().height(BAND_HEIGHT))
         }
         // After the list: the row's 48 dp touch height overhangs the band and the drag bubble rises over the text.
         ScrollPageScrubber(
             state, chapter, slices, listState, layouts, topGapPx, vm, onDirty = { unsavedScroll = it },
-            interactive = chromeVisible || !fullscreen, overlay = overlay,
+            interactive = chromeVisible, overlay = overlay,
         )
     }
 }
@@ -908,8 +875,7 @@ private fun ColumnScope.ChapterColumn(
     spoken: TextSegment?,
     savedStarts: Set<Int>,
     cover: Int?,
-    onBodyTap: (() -> Unit)?,
-    onToggleControls: (() -> Unit)?,
+    onToggleChrome: () -> Unit,
 ) {
     LazyColumn(
         state = listState,
@@ -959,9 +925,8 @@ private fun ColumnScope.ChapterColumn(
                 marks = marks,
                 bookStyle = bookStyle,
                 onLayout = { layouts[b] = it },
-                onTap = { if (onBodyTap != null) onBodyTap() else vm.onTap(b, it) },
                 onLongPress = { vm.onLongPress(b, it) },
-                onToggleControls = onToggleControls,
+                onToggleControls = onToggleChrome,
             )
         }
         item(key = "next") {
@@ -1335,6 +1300,7 @@ private fun readViewport(listState: LazyListState, chapter: ChapterText, layouts
 /**
  * §3.1 follow mode: when the audible segment's line leaves the band from 15 % to 75 % of the viewport, scroll so
  * that it sits at 30 %. Programmatic scrolls never count as user drags, so following never turns itself off.
+ * What the chrome covers ([overlay]) is no part of that band ([followBand]).
  */
 @Composable
 private fun FollowEffect(
@@ -1342,7 +1308,11 @@ private fun FollowEffect(
     layouts: SnapshotStateMap<Int, TextLayoutResult>,
     chapter: ChapterText,
     segment: TextSegment?,
+    overlay: PageOverlay?,
 ) {
+    // Read when a sentence starts: showing the chrome alone never scrolls the page.
+    val covering by rememberUpdatedState(overlay)
+    val density = LocalDensity.current
     LaunchedEffect(segment) {
         val seg = segment ?: return@LaunchedEffect
         val item = seg.blockIndex + FIRST_BLOCK_ITEM
@@ -1353,9 +1323,17 @@ private fun FollowEffect(
             ?: return@LaunchedEffect
         val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == item } ?: return@LaunchedEffect
         val localOffset = (seg.start - chapter.blocks[seg.blockIndex].start).coerceAtLeast(0)
-        val lineY = info.offset + layout.getLineTop(layout.getLineForOffset(localOffset))
-        if (lineY < FOLLOW_BAND_TOP * viewport || lineY > FOLLOW_BAND_BOTTOM * viewport) {
-            listState.animateScrollBy(lineY - FOLLOW_TARGET * viewport)
+        val line = layout.getLineForOffset(localOffset)
+        val lineY = info.offset + layout.getLineTop(line)
+        val band = with(density) {
+            followBand(
+                viewport,
+                coveredTop = covering?.top?.toPx() ?: 0f,
+                // The list ends above the counter's band, the overlay is measured from under it.
+                coveredBottom = covering?.let { (it.bottom - BAND_HEIGHT).toPx() } ?: 0f,
+                lineHeight = layout.getLineBottom(line) - layout.getLineTop(line),
+            )
         }
+        if (lineY !in band) listState.animateScrollBy(lineY - (FOLLOW_TARGET * viewport).coerceIn(band))
     }
 }

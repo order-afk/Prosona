@@ -11,7 +11,7 @@ class SystemBarsHoldTest {
     private val hold = SystemBarsHold(hide = { calls += "hide" }, show = { calls += "show" })
 
     @Test
-    fun aReaderNeverInFullscreenTouchesNoBar() {
+    fun whatWasNeverHiddenIsNeverTouched() {
         hold.want(false)
         hold.onEvent(ON_START)
         hold.reassert()
@@ -42,7 +42,7 @@ class SystemBarsHoldTest {
     }
 
     @Test
-    fun listenShowsThemAndSyncHidesThemAgain() {
+    fun theyComeAndGoWithTheChrome() {
         hold.onEvent(ON_START)
         hold.want(true)
         hold.want(false)

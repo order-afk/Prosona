@@ -7,13 +7,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Where fullscreen's overlays go. That the text never moves with them is `app.dinle.qa.FullscreenReaderTest`'s to show. */
+/** Where the reader's overlays go. That the text never moves with them is `app.dinle.qa.FullscreenReaderTest`'s to show. */
 class FullscreenLayoutTest {
     @Test
     fun aPortraitPhoneShowsEverythingAtBothFontScales() {
         // 740 dp less the top bar (64 + 24) and the Sync bars: 138 + 64 + 24 at 1.0x, 186 + 88 + 24 at 2.0x.
         for (free in listOf(740f - 88f - 226f, 740f - 88f - 298f)) {
-            assertEquals(OverlayPlan.ALL, overlayPlan(free, chipWanted = true))
+            assertEquals(OverlayPlan(strip = true, pageRow = true, returnChip = true), overlayPlan(free, chipWanted = true))
         }
     }
 
@@ -44,7 +44,30 @@ class FullscreenLayoutTest {
     @Test
     fun theChipFloatsAboveThePageRowOrAboveTheBarsWithoutOne() {
         val lift = 200.dp
-        assertEquals(lift + PagerOverlayLayout.ROW_TOUCH_DP.dp + 8.dp, PageOverlay(lift, row = true, chip = true).chipBottom)
-        assertEquals(lift + 8.dp, PageOverlay(lift, row = false, chip = true).chipBottom)
+        assertEquals(lift + PagerOverlayLayout.ROW_TOUCH_DP.dp + 8.dp, PageOverlay(0.dp, lift, row = true, chip = true).chipBottom)
+        assertEquals(lift + 8.dp, PageOverlay(0.dp, lift, row = false, chip = true).chipBottom)
+    }
+
+    // --- follow mode's band (§3.1) ---
+
+    @Test
+    fun withTheChromeHiddenTheBandIsTheOneItAlwaysWas() {
+        val band = followBand(1000f, coveredTop = 0f, coveredBottom = 0f, lineHeight = 40f)
+        assertEquals(150f, band.start, 0.01f)
+        assertEquals(750f, band.endInclusive, 0.01f)
+    }
+
+    @Test
+    fun aSpokenLineUnderTheChromeIsOutsideTheBand() {
+        val band = followBand(1000f, coveredTop = 180f, coveredBottom = 350f, lineHeight = 40f)
+        assertEquals(180f, band.start, 0.01f)
+        assertEquals("the whole line shows", 610f, band.endInclusive, 0.01f)
+    }
+
+    @Test
+    fun withNoRoomBetweenTheBarsTheBandStaysAsItIs() {
+        val band = followBand(300f, coveredTop = 140f, coveredBottom = 150f, lineHeight = 40f)
+        assertEquals(45f, band.start, 0.01f)
+        assertEquals(225f, band.endInclusive, 0.01f)
     }
 }

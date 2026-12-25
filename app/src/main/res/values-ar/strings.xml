@@ -607,8 +607,6 @@
     <string name="cd_page_previous">الصفحة السابقة</string>
     <string name="cd_page_next">الصفحة التالية</string>
     <string name="cd_toggle_reader_controls">إظهار أدوات القارئ أو إخفاؤها</string>
-    <string name="reader_fullscreen">ملء الشاشة</string>
-    <string name="reader_fullscreen_help">مساحة أكبر للنص. اضغط على الصفحة لإظهار الأدوات أو إخفائها.</string>
     <string name="font_title">الخط</string>
     <string name="font_import">استيراد خط (&#8206;.ttf / .otf&#8206;)</string>
     <string name="font_section_custom">خطوطي</string>

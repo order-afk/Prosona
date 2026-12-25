@@ -92,19 +92,18 @@ fun ReaderBlock(
     marks: BlockMarks,
     bookStyle: TextStyle,
     onLayout: (TextLayoutResult) -> Unit,
-    onTap: (localOffset: Int) -> Unit,
     /** v1.2: long-press on a sentence (opens its actions); TalkBack gets it as a custom action on the block's first one. */
     onLongPress: (localOffset: Int) -> Unit = {},
     /**
      * v1.4 HORIZONTAL: false leaves taps and long-presses to the page's single gesture detector (a press there is a
-     * page turn, a chrome toggle or a long-press, never a sentence tap). The TalkBack custom action stays.
+     * page turn, a chrome toggle or a long-press). The TalkBack custom action stays.
      */
     gesturesEnabled: Boolean = true,
     /** v1.4: false for a LIST_ITEM fragment that continues on a new page; its 20 dp bullet column stays empty. */
     showBullet: Boolean = true,
     /** v1.4 HORIZONTAL: where the block's Text sits, so the page can hit-test a long-press against [onLayout]'s result. */
     onTextPositioned: ((LayoutCoordinates) -> Unit)? = null,
-    /** Fullscreen list: TalkBack's way to do what a tap on the text does (the pager's pages carry their own). */
+    /** What a tap on the text does, and TalkBack's custom action for it; null in the pager, whose pages carry their own. */
     onToggleControls: (() -> Unit)? = null,
 ) {
     // Shared with the paginator's measurer (spec §3.2), so pages are measured with the style they are drawn with.
@@ -115,6 +114,7 @@ fun ReaderBlock(
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val longPress by rememberUpdatedState(onLongPress)
+    val toggleControls by rememberUpdatedState(onToggleControls)
     val actionsLabel = stringResource(R.string.sentence_sheet_title)
     val toggleLabel = stringResource(R.string.cd_toggle_reader_controls)
 
@@ -137,7 +137,7 @@ fun ReaderBlock(
                         longPress(it.getOffsetForPosition(pos))
                     }
                 },
-                onTap = { pos -> geometry?.result?.let { onTap(it.getOffsetForPosition(pos)) } },
+                onTap = { toggleControls?.invoke() },
             )
         }
     }

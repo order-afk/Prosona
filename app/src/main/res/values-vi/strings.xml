@@ -524,8 +524,6 @@
     <string name="cd_page_previous">Trang trước</string>
     <string name="cd_page_next">Trang sau</string>
     <string name="cd_toggle_reader_controls">Hiện hoặc ẩn điều khiển đọc</string>
-    <string name="reader_fullscreen">Toàn màn hình</string>
-    <string name="reader_fullscreen_help">Thêm chỗ cho nội dung sách. Nhấn vào trang để hiện hoặc ẩn điều khiển.</string>
     <string name="font_title">Phông chữ</string>
     <string name="font_import">Nhập phông chữ (.ttf / .otf)</string>
     <string name="font_section_custom">Phông của tôi</string>

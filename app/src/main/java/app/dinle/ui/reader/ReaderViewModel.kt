@@ -86,7 +86,7 @@ data class ReaderUiState(
     val book: Book? = null,
     val chapterIndex: Int = 0,
     val chapter: ChapterText? = null,
-    val selectedSegment: Int? = null,   // the tap anchor (§3.1 play-button rule 1)
+    val selectedSegment: Int? = null,   // the long-press anchor (§3.1 play-button rule 1)
     val restore: RestoreTarget? = null, // one-shot scroll request, cleared by restoreDone()
     val follow: Boolean = true,         // §3.1 follow mode; a drag during playback turns it off
     val error: ReaderError? = null,
@@ -414,13 +414,6 @@ class ReaderViewModel(
         // Browsing to another chapter while listening is a manual departure: stop following.
         if (listen.value.active) _state.update { it.copy(follow = false) } else write(target, 0, PositionSource.JUMP)
         viewModelScope.launch { load(book, target, 0) }
-    }
-
-    /** Tap → segment; tapping the selected segment again clears the selection. */
-    fun onTap(blockIndex: Int, localOffset: Int) {
-        val chapter = _state.value.chapter ?: return
-        val seg = segmentAtBlockOffset(chapter, blockIndex, localOffset) ?: return
-        _state.update { it.copy(selectedSegment = if (it.selectedSegment == seg) null else seg) }
     }
 
     /** v1.2: long-press → that sentence becomes the anchor (Play starts there) and its action sheet opens. */

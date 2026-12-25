@@ -145,20 +145,6 @@ class BackupReaderPrefsCodecTest {
         assertTrue(ok(text).data.customFonts.isEmpty())
     }
 
-    /** Issue #75: the key is absent, not null, when unset, so files from before it keep their bytes and hash. */
-    @Test
-    fun fullscreenRoundTripsAndIsAbsentWhenUnset() {
-        val before = v13Envelope.data.copy(readerPreferences = fullPrefs)
-        assertFalse(BackupCodec.encode(v13Envelope.copy(data = before)).contains("fullscreenReading"))
-        for (on in listOf(true, false)) {
-            val data = before.copy(readerPreferences = fullPrefs.copy(fullscreenReading = on))
-            val text = BackupCodec.encode(v13Envelope.copy(data = data))
-            assertTrue(text.contains("\"fullscreenReading\":$on"))
-            assertEquals(on, ok(text).data.readerPreferences!!.fullscreenReading)
-        }
-        malformed(handMade(withReaderPrefs(JsonObject(mapOf("fullscreenReading" to JsonString("yes"))))))
-    }
-
     @Test
     fun allNullReaderPreferencesStayAnObject() {
         val data = BackupData(readerPreferences = BackupReaderPreferences())

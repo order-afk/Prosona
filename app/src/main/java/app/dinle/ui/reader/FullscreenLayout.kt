@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import app.dinle.ui.reader.paging.PagerOverlayLayout
 
 /*
- * Fullscreen reading (issue #75): the text area is the whole window less the cutout, and the chrome floats over it.
- * D14 flexes in one place only, when the setting itself is switched: nothing here may depend on whether the chrome or
- * the system bars are showing, or a tap would re-paginate the book.
+ * The reader's layout (issue #75): the text area is the whole window less the cutout, and the chrome floats over it.
+ * D14: nothing here that sizes the text may depend on whether the chrome or the system bars are showing, or a tap would
+ * re-paginate the book.
  */
 
 /** Keeps the first line inside the display's rounded top corners on a phone without a cutout there. */
@@ -36,12 +35,16 @@ private val TEXT_TOP_CLEARANCE = 8.dp
 /** Lifts the page counter off the bottom gesture edge and out of the rounded corners. */
 private val TEXT_BOTTOM_CLEARANCE = 12.dp
 
-/** What the fullscreen text stays clear of. Never the system bars: they come and go, and the text must not move. */
+/**
+ * What the text stays clear of. Not the system bars: they come and go with a tap, and the text must not move. In a
+ * [multiWindow] they never go, so there the text keeps out from under them.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun fullscreenTextInsets(): WindowInsets = WindowInsets.displayCutout
-    // A desktop window's caption bar cannot be hidden; zero on a phone.
-    .union(WindowInsets.captionBar)
-    .union(WindowInsets(top = TEXT_TOP_CLEARANCE, bottom = TEXT_BOTTOM_CLEARANCE))
+internal fun readerTextInsets(multiWindow: Boolean): WindowInsets {
+    val own = WindowInsets.displayCutout.union(WindowInsets(top = TEXT_TOP_CLEARANCE, bottom = TEXT_BOTTOM_CLEARANCE))
+    return if (multiWindow) own.union(WindowInsets.systemBarsIgnoringVisibility) else own
+}
 
 /**
  * What the overlay chrome stays clear of: the bars' places even while they are hidden, so a swipe that brings them back
@@ -49,19 +52,16 @@ internal fun fullscreenTextInsets(): WindowInsets = WindowInsets.displayCutout
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun fullscreenChromeInsets(): WindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+internal fun readerChromeInsets(): WindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
 
 /** What fits between the overlay's top and bottom bars. */
-internal data class OverlayPlan(val strip: Boolean, val pageRow: Boolean, val returnChip: Boolean) {
-    companion object {
-        val ALL: OverlayPlan = OverlayPlan(strip = true, pageRow = true, returnChip = true)
-    }
-}
+internal data class OverlayPlan(val strip: Boolean, val pageRow: Boolean, val returnChip: Boolean)
 
 /** Text left bare between the bars, so there is always a page to tap to put the chrome away again. */
 internal const val OVERLAY_TAP_ROOM_DP: Float = 48f
 
-private const val STRIP_DP = 48f
+/** The brightness strip's height. */
+internal const val STRIP_DP: Float = 48f
 private const val CHIP_SLOT_DP: Float = 48f + PagerOverlayLayout.GAP_DP
 
 /**
@@ -84,12 +84,30 @@ internal fun overlayPlan(freeDp: Float, chipWanted: Boolean): OverlayPlan {
 internal fun overlayBarsSideBySide(widthDp: Float, heightDp: Float): Boolean = widthDp >= 640f && heightDp < 480f
 
 /**
- * The page row and "Return to audio" while the overlay chrome shows: above the bottom bar, whose top is [lift] over the
- * text area's bottom edge. Null means their usual place, the band under the page (fullscreen off, or chrome hidden).
+ * The page row and "Return to audio" while the chrome shows: above the bottom bar, whose top is [lift] over the text
+ * area's bottom edge. The top bar and the strip reach [top] down into that area. Null (chrome hidden) means their usual
+ * place, the band under the page.
  */
-internal data class PageOverlay(val lift: Dp, val row: Boolean, val chip: Boolean) {
-    val chipBottom: Dp get() = lift + (if (row) PagerOverlayLayout.ROW_TOUCH_DP.dp else 0.dp) + PagerOverlayLayout.GAP_DP.dp
+internal data class PageOverlay(val top: Dp, val lift: Dp, val row: Boolean, val chip: Boolean) {
+    /** How far the bottom bar and the page row reach up into the text area. */
+    val bottom: Dp get() = lift + (if (row) PagerOverlayLayout.ROW_TOUCH_DP.dp else 0.dp)
+    val chipBottom: Dp get() = bottom + PagerOverlayLayout.GAP_DP.dp
 }
+
+/**
+ * §3.1 follow mode's band, from 15 % to 75 % of the [viewport]: the lines a spoken sentence may start on before the list
+ * scrolls. The chrome covers [coveredTop] and [coveredBottom] of it, and a line of [lineHeight] under either is not
+ * seen, so the band ends there. All in px; in a window with no room between the bars it stays as it is.
+ */
+internal fun followBand(viewport: Float, coveredTop: Float, coveredBottom: Float, lineHeight: Float): ClosedFloatingPointRange<Float> {
+    val whole = FOLLOW_BAND_TOP * viewport..FOLLOW_BAND_BOTTOM * viewport
+    val top = maxOf(whole.start, coveredTop)
+    val bottom = minOf(whole.endInclusive, viewport - coveredBottom - lineHeight)
+    return if (top <= bottom) top..bottom else whole
+}
+
+private const val FOLLOW_BAND_TOP = 0.15f
+private const val FOLLOW_BAND_BOTTOM = 0.75f
 
 /** [row] where [overlay] puts it: on its own opaque strip above the bottom bar, or as ever on the band under the page. */
 @Composable

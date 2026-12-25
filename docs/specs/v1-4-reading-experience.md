@@ -134,20 +134,26 @@ The ViewModel keeps one `anchorOffset` per displayed chapter: the restore target
 sentence start on the settled page (HORIZONTAL) or the viewport anchor (VERTICAL, read on mode switch through the
 existing `ViewportProbe`). Re-pagination and mode switches land on it. It is UI state, never persisted on its own.
 
-### 3.4 Fullscreen (issue #75)
+### 3.4 Full-screen layout (issue #75)
 
-- A switch in Text & theme, default off. Off, nothing in this document changes.
-- On, Read and Sync hide the system bars (`BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`) and the text takes the whole window
-  except the display cutout and a small fixed edge. Listen keeps the bars. They are given back in Listen, at `ON_STOP`
-  and when the reader leaves the composition (`SystemBarsHold`).
-- **D14, scoped exception.** The text area changes only when this setting is switched. Its insets never read the visible
-  system bars or the chrome, so showing or hiding either one moves no text and never re-paginates.
-- The top bar, brightness strip, dock, mode bar and page row are opaque overlays that let no touch through. A window too
-  short for all of them drops the page row, then the strip; the return chip goes last (`overlayPlan`). A wide, short
-  window puts the dock and the mode bar side by side.
+The reader's only layout, in VERTICAL and HORIZONTAL; there is no setting. Where §3.1 differs, this section wins.
+
+- **Text.** In Read and Sync it takes the whole window except the display cutout and a small fixed edge. Its insets never
+  read the visible system bars or the chrome, so showing or hiding either moves no text and never re-paginates (D14, with
+  no exception).
+- **Chrome.** The top bar, brightness strip, dock, mode bar and page row are opaque overlays that let no touch through. A
+  tap on the text (HORIZONTAL: the middle 50 %) shows or hides them, in Read and in Sync. A long-press opens the
+  sentence's actions; a tap no longer selects a sentence anywhere.
+- **System bars** come and go with the chrome (`BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`), so the clock and battery are one
+  tap away. Listen always shows both. The bars are given back at `ON_STOP` and when the reader leaves the composition
+  (`SystemBarsHold`).
+- **Split screen and free-form windows** (`inMultiWindow`): the system bars are never hidden, and the text keeps out from
+  under them.
+- **Follow mode.** While the chrome shows, the 15-75 % band stops at its edges (`followBand`), so the spoken line is never
+  behind the dock. With it hidden the band is unchanged.
+- **Short windows.** Overlays that do not fit are left out: the page row first, then the strip, the return chip last
+  (`overlayPlan`). A wide, short window puts the dock and the mode bar side by side.
 - With the chrome hidden the page counter stays, clear of the rounded corners and the gesture edge.
-- **Sync.** In the scrolling list a tap toggles the chrome and a long-press opens the sentence actions. Off, a tap still
-  selects the sentence.
 - **TalkBack.** With the chrome hidden there is a "Show or hide reader controls" button, and every paragraph has the same
   custom action.
 
@@ -214,8 +220,7 @@ preview) with a check on the selected one; custom rows have a delete icon. Categ
 ## 5. Feature 3: brightness strip with the `(A)` auto switch
 
 - A thin overlay strip directly below the reader's top bar, visible only while the chrome is visible; it never pushes
-  the text (overlay, not layout) and never changes the pinned top bar (D14). In fullscreen it is dropped in a window too
-  short for it (§3.4).
+  the text (overlay, not layout) and never changes the top bar (D14). A window too short for it leaves it out (§3.4).
 - Left: `(A)` auto toggle. Middle: an ember (`colorScheme.primary`, `#9A3F24` on Paper) slider over
   `0.01f..1.0f` (0 is refused: some AMOLED panels go fully dark). Right: collapse/expand chevron; collapsed, only a
   small handle with the chevron remains. The expanded/collapsed state is remembered (DataStore).
@@ -235,7 +240,6 @@ preview) with a check on the selected one; custom rows have a delete icon. Categ
 | `lightBrightness: Float` | `light_brightness` | `0.6f` | clamped `0.01f..1.0f` on read and write |
 | `darkBrightness: Float` | `dark_brightness` | `0.3f` | clamped `0.01f..1.0f` on read and write |
 | `brightnessStripExpanded: Boolean` | `brightness_strip_expanded` | `true` | — |
-| `fullscreenReading: Boolean` (issue #75) | `fullscreen_reading` | `false` | — |
 
 `ReaderBrightness` (pure helpers): `MIN = 0.01f`, `MAX = 1.0f`, `clamp(v)` (NaN → default), and
 `windowValue(auto, palette, light, dark): Float` returning `-1f` when auto, else the clamped value for the palette.
@@ -251,7 +255,6 @@ data class BackupReaderPreferences(
     val brightnessAuto: Boolean? = null,
     val lightBrightness: Double? = null,
     val darkBrightness: Double? = null,
-    val fullscreenReading: Boolean? = null, // issue #75
 )
 data class BackupCustomFont(val sha256: String, val displayName: String, val ext: String, val byteSize: Long)
 
@@ -269,8 +272,6 @@ val customFonts: List<BackupCustomFont> = emptyList(),
 
 ### 7.2 Restore rules (`:app`)
 
-- `fullscreenReading` missing from a present `readerPreferences` restores as `false` (issue #75); the other missing
-  fields leave the device's value. A file with no `readerPreferences` at all still leaves every reader setting alone.
 - `.dinle.json`: preferences are applied (when the user keeps "restore preferences" on) through `PreferencesBackup`:
   unknown `pageFlipMode` ignored, brightness values outside `0.01..1.0` ignored, and `fontId` that names a custom font
   not present on this device after the restore (JSON-only restore never carries font files) becomes

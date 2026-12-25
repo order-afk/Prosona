@@ -532,8 +532,6 @@
     <string name="cd_page_previous">Edellinen sivu</string>
     <string name="cd_page_next">Seuraava sivu</string>
     <string name="cd_toggle_reader_controls">Näytä tai piilota lukunäkymän säätimet</string>
-    <string name="reader_fullscreen">Koko näyttö</string>
-    <string name="reader_fullscreen_help">Enemmän tilaa tekstille. Näytä tai piilota säätimet napauttamalla sivua.</string>
     <string name="font_title">Fontti</string>
     <string name="font_import">Tuo fontti (.ttf / .otf)</string>
     <string name="font_section_custom">Omat fontit</string>

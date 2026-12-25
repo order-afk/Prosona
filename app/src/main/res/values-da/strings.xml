@@ -539,8 +539,6 @@
     <string name="cd_page_previous">Forrige side</string>
     <string name="cd_page_next">Næste side</string>
     <string name="cd_toggle_reader_controls">Vis eller skjul læserens knapper</string>
-    <string name="reader_fullscreen">Fuld skærm</string>
-    <string name="reader_fullscreen_help">Mere plads til teksten. Tryk på siden for at vise eller skjule knapperne.</string>
     <string name="font_title">Skrifttype</string>
     <string name="font_import">Importér skrifttype (.ttf / .otf)</string>
     <string name="font_section_custom">Mine skrifttyper</string>

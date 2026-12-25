@@ -1,6 +1,9 @@
 package app.dinle.qa
 
+import android.app.Activity
 import android.graphics.Rect
+import android.view.View
+import android.view.WindowInsets
 import androidx.activity.compose.setContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
@@ -47,7 +50,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -82,54 +84,60 @@ class FullscreenReaderTest {
         }
     }
 
-    // --- D14: only the setting moves the text ---
+    // --- D14: the chrome never moves the text ---
 
     @Test
-    fun theTextMovesWithTheSettingAndNeverWithTheChrome() {
+    fun theTextNeverMovesWithTheChrome() {
         for (flip in PageFlipMode.entries) for (arabic in listOf(false, true)) for (scale in listOf(1f, 2f)) {
             val case = "$flip arabic=$arabic $scale"
             open(if (arabic) AppLanguage.AR else AppLanguage.EN, scale, arabic, Settings(pageFlipMode = flip)) {
-                insets(barsShown = true)
-                val framed = text()
-                setting { it.copy(fullscreenReading = true) }
-                insets(barsShown = false)
-                val full = text()
-                assertNotEquals("$case: the setting gives the text the screen", framed, full)
-                val cutout = CUTOUT_DP * density.density
-                assertTrue("$case: text under the cutout: $full", full.minOf { it.top } >= cutout.toInt())
+                phone()
                 compose.waitUntil(15_000) { // paginated in the background
                     compose.waitForIdle()
                     counter() != null
                 }
+                val full = text()
                 val pageOf = counter()!!.spokenLabel()
+                val cutout = CUTOUT_DP * density.density
+                assertTrue("$case: text under the cutout: $full", full.minOf { it.top } >= cutout.toInt())
                 repeat(2) {
                     assertTrue(case, chromeShown())
                     tapPage()
                     assertFalse("$case: a tap hides the chrome", chromeShown())
                     assertEquals("$case: hidden", full, text())
                     assertEquals("$case: the counter stays, on the same count", pageOf, counter()?.spokenLabel())
-                    insets(barsShown = true) // an edge swipe on a phone that reports the bars
-                    assertEquals("$case: bars back", full, text())
-                    insets(barsShown = false)
+                    phone(swiped = true)
+                    assertEquals("$case: an edge swipe", full, text())
+                    phone()
                     tapPage()
                     assertEquals("$case: shown", full, text())
                 }
                 for (mode in listOf(R.string.reader_mode_sync, R.string.reader_mode_listen, R.string.reader_mode_read)) {
                     mode(mode)
-                    insets(barsShown = mode == R.string.reader_mode_listen) // Robolectric answers show() without a cutout
                     if (mode != R.string.reader_mode_listen) assertEquals("$case: a mode switch", full, text())
                 }
-                setting { it.copy(fullscreenReading = false) }
-                insets(barsShown = true)
-                assertEquals("$case: and back", framed, text())
             }
         }
+    }
+
+    // --- Split screen ---
+
+    @Test
+    fun inSplitScreenTheBarsStayAndTheTextKeepsClearOfThem() = open(AppLanguage.EN, 1f, false, Settings()) {
+        scenario.onActivity { it.onMultiWindowModeChanged(true, it.resources.configuration) }
+        phone(cutout = false)
+        val split = text()
+        assertTrue("under the status bar: $split", split.minOf { it.top } >= (BAR_DP * density.density).toInt())
+        tapPage()
+        assertFalse(chromeShown())
+        assertTrue("the bars stay", barsRequested())
+        assertEquals(split, text())
     }
 
     // --- Sync's list: tap and long-press ---
 
     @Test
-    fun fullscreenSyncTapTogglesTheChromeAndTheLongPressKeepsTheSentence() = open(AppLanguage.EN, 1f, false, Settings(fullscreenReading = true)) {
+    fun syncsTapTogglesTheChromeAndTheLongPressKeepsTheSentence() = open(AppLanguage.EN, 1f, false, Settings()) {
         mode(R.string.reader_mode_sync)
         tapPage()
         assertFalse(chromeShown())
@@ -143,22 +151,10 @@ class FullscreenReaderTest {
         assertTrue(chromeShown())
     }
 
-    @Test
-    fun framedSyncStillSelectsTheSentenceOnATap() = open(AppLanguage.EN, 1f, false, Settings()) {
-        mode(R.string.reader_mode_sync)
-        val before = text()
-        tapPage()
-        assertNotNull(vm.state.value.selectedSegment)
-        assertTrue(chromeShown())
-        assertEquals(before, text())
-        page { longClick(center) }
-        assertNotNull(vm.state.value.actionSegment)
-    }
-
     // --- No tap falls through the chrome ---
 
     @Test
-    fun aTapOnTheChromesOwnGapsReachesNoPage() = open(AppLanguage.EN, 1f, false, Settings(fullscreenReading = true)) {
+    fun aTapOnTheChromesOwnGapsReachesNoPage() = open(AppLanguage.EN, 1f, false, Settings()) {
         mode(R.string.reader_mode_sync)
         val root = compose.onAllNodes(isRoot())[0].fetchSemanticsNode().size
         val dp = density.density
@@ -174,7 +170,7 @@ class FullscreenReaderTest {
     // --- TalkBack ---
 
     @Test
-    fun withTheChromeHiddenTalkBackHasAButtonAndEveryBlockAnAction() = open(AppLanguage.EN, 1f, false, Settings(fullscreenReading = true)) {
+    fun withTheChromeHiddenTalkBackHasAButtonAndEveryBlockAnAction() = open(AppLanguage.EN, 1f, false, Settings()) {
         val label = app.getString(R.string.cd_toggle_reader_controls)
         tapPage()
         compose.onNode(hasContentDescription(label)).performSemanticsAction(SemanticsActions.OnClick)
@@ -195,14 +191,14 @@ class FullscreenReaderTest {
         for (landscape in listOf(false, true)) for (language in LANGUAGES) for (scale in listOf(1f, 2f)) for (flip in PageFlipMode.entries) {
             RuntimeEnvironment.setQualifiers(if (landscape) "+w740dp-h360dp-land" else "+w360dp-h740dp-port")
             val rtl = language == AppLanguage.AR
-            open(language, scale, rtl, Settings(fullscreenReading = true, pageFlipMode = flip)) {
-                insets(barsShown = false)
+            open(language, scale, rtl, Settings(pageFlipMode = flip)) {
+                phone()
                 for (mode in listOf(R.string.reader_mode_sync, R.string.reader_mode_read)) {
                     mode(mode)
                     val root = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()[0]
                     val merged = compose.onAllNodes(isRoot()).fetchSemanticsNodes()[0]
                     val transport = listOf(R.string.cd_previous_sentence, R.string.cd_play, R.string.cd_next_sentence).map { string(it) }
-                    // The page lies under the chrome on purpose, and its first header is cut at 2.0x with or without fullscreen.
+                    // The page lies under the chrome on purpose, and its first header is cut at 2.0x as it always was.
                     val under = listOf(MARK, MARK_AR, title, CHAPTER, string(R.string.chapter_of).substringBefore('%').trim())
                     val findings = ScreenAudit.layout(root, density, userText = setOf(title, CHAPTER)).filter { f -> !f.startsWith("overlap") || under.none { "\"$it" in f } } +
                         ScreenAudit.accessibility(merged, density, rtl, alwaysLtr = transport.toSet())
@@ -216,12 +212,20 @@ class FullscreenReaderTest {
     // --- System bars ---
 
     @Test
-    fun theBarsComeBackInListenAtStopAndOnLeaving() = open(AppLanguage.EN, 1f, false, Settings(fullscreenReading = true)) {
-        assertFalse("hidden in Read", barsRequested())
+    fun theBarsComeWithTheChromeInListenAtStopAndOnLeaving() = open(AppLanguage.EN, 1f, false, Settings()) {
+        for (mode in listOf(R.string.reader_mode_read, R.string.reader_mode_sync)) {
+            mode(mode)
+            assertTrue("clock and battery with the controls", barsRequested())
+            tapPage()
+            assertFalse("hidden with them", barsRequested())
+            tapPage()
+            assertTrue("back with them", barsRequested())
+        }
         mode(R.string.reader_mode_listen)
         assertTrue("shown in Listen", barsRequested())
         mode(R.string.reader_mode_sync)
-        assertFalse("hidden in Sync", barsRequested())
+        tapPage()
+        assertFalse(barsRequested())
         scenario.moveToState(Lifecycle.State.CREATED)
         assertTrue("shown once stopped", barsRequested())
         scenario.moveToState(Lifecycle.State.RESUMED)
@@ -273,44 +277,49 @@ class FullscreenReaderTest {
             compose.waitForIdle()
         }
 
-        fun setting(change: (Settings) -> Settings) {
-            runBlocking { app.container.settingsRepository.update(change) }
-            compose.waitUntil(15_000) {
-                compose.waitForIdle() // lets the main looper deliver what DataStore emitted
-                vm.settings.value.let { change(it) == it }
-            }
-            compose.waitForIdle()
-        }
-
-        /** A phone with a punch-hole: 24 dp bars, reported as zero while hidden, and a cutout that is always there. */
-        fun insets(barsShown: Boolean) {
+        /**
+         * From here on a phone with a punch-hole: 24 dp bars where the app asked for them (or an edge was [swiped]),
+         * reported as zero while hidden, and a [cutout] that is always there but in a split window. The content view
+         * answers every dispatch, so Robolectric's own insets, which know no cutout, never reach the reader.
+         */
+        fun phone(cutout: Boolean = true, swiped: Boolean = false) {
             scenario.onActivity { activity ->
                 fun px(dp: Int) = (dp * density.density).toInt()
-                val bars = mapOf(WindowInsetsCompat.Type.statusBars() to Insets.of(0, px(24), 0, 0), WindowInsetsCompat.Type.navigationBars() to Insets.of(0, 0, 0, px(24)))
-                val built = WindowInsetsCompat.Builder().apply {
-                    for ((type, size) in bars) {
-                        setInsets(type, if (barsShown) size else Insets.NONE)
-                        setInsetsIgnoringVisibility(type, size)
-                        setVisible(type, barsShown)
-                    }
-                    val cutout = Insets.of(0, px(CUTOUT_DP), 0, 0)
-                    setInsets(WindowInsetsCompat.Type.displayCutout(), cutout)
-                    setInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout(), cutout)
-                    setDisplayCutout(DisplayCutoutCompat(Rect(0, px(CUTOUT_DP), 0, 0), listOf(Rect(px(160), 0, px(200), px(CUTOUT_DP)))))
-                }.build()
-                ViewCompat.dispatchApplyWindowInsets(activity.findViewById(android.R.id.content), built)
+                val content = activity.findViewById<View>(android.R.id.content)
+                ViewCompat.setOnApplyWindowInsetsListener(content) { _, _ ->
+                    val shown = swiped || activity.barsRequested()
+                    WindowInsetsCompat.Builder().apply {
+                        val bars = mapOf(
+                            WindowInsetsCompat.Type.statusBars() to Insets.of(0, px(BAR_DP), 0, 0),
+                            WindowInsetsCompat.Type.navigationBars() to Insets.of(0, 0, 0, px(BAR_DP)),
+                        )
+                        for ((type, size) in bars) {
+                            setInsets(type, if (shown) size else Insets.NONE)
+                            setInsetsIgnoringVisibility(type, size)
+                            setVisible(type, shown)
+                        }
+                        if (!cutout) return@apply
+                        val hole = Insets.of(0, px(CUTOUT_DP), 0, 0)
+                        setInsets(WindowInsetsCompat.Type.displayCutout(), hole)
+                        setInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout(), hole)
+                        setDisplayCutout(DisplayCutoutCompat(Rect(0, px(CUTOUT_DP), 0, 0), listOf(Rect(px(160), 0, px(200), px(CUTOUT_DP)))))
+                    }.build()
+                }
+                ViewCompat.requestApplyInsets(content)
             }
             compose.waitForIdle()
         }
 
         fun barsRequested(): Boolean {
             var shown = false
-            scenario.onActivity { activity ->
-                val requested = activity.window.insetsController!!.let { c -> c.javaClass.getMethod("getRequestedVisibleTypes").invoke(c) as Int }
-                shown = requested and android.view.WindowInsets.Type.systemBars() == android.view.WindowInsets.Type.systemBars()
-            }
+            scenario.onActivity { shown = it.barsRequested() }
             return shown
         }
+    }
+
+    private fun Activity.barsRequested(): Boolean {
+        val types = window.insetsController!!.let { c -> c.javaClass.getMethod("getRequestedVisibleTypes").invoke(c) as Int }
+        return types and WindowInsets.Type.systemBars() == WindowInsets.Type.systemBars()
     }
 
     private fun open(language: AppLanguage, scale: Float, arabic: Boolean, settings: Settings, check: Reader.() -> Unit) {
@@ -336,13 +345,14 @@ class FullscreenReaderTest {
                 val vm = ViewModelProvider(activity)["reader-${book.id.value}", ReaderViewModel::class.java]
                 reader = Reader(scenario, Density(activity.resources.displayMetrics.density, scale), vm, title)
             }
-            compose.waitUntil(15_000) { reader.vm.settings.value.let { it.fullscreenReading == settings.fullscreenReading && it.pageFlipMode == settings.pageFlipMode } && reader.vm.mode.value == ReaderMode.READ }
+            compose.waitUntil(15_000) { reader.vm.settings.value.let { it.pageFlipMode == settings.pageFlipMode } && reader.vm.mode.value == ReaderMode.READ }
             reader.text()
             reader.check()
         }
     }
 
     private companion object {
+        const val BAR_DP = 24
         const val CUTOUT_DP = 36
         const val CHAPTER = "Chapter 1" // the fixture's heading
         const val MARK = "Keeper"

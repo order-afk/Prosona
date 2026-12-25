@@ -541,8 +541,6 @@
     <string name="cd_page_previous">Föregående sida</string>
     <string name="cd_page_next">Nästa sida</string>
     <string name="cd_toggle_reader_controls">Visa eller dölj läsarens reglage</string>
-    <string name="reader_fullscreen">Helskärm</string>
-    <string name="reader_fullscreen_help">Mer plats för texten. Tryck på sidan för att visa eller dölja reglagen.</string>
     <string name="font_title">Typsnitt</string>
     <string name="font_import">Importera typsnitt (.ttf / .otf)</string>
     <string name="font_section_custom">Mina typsnitt</string>

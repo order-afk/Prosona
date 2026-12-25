@@ -533,8 +533,6 @@
     <string name="cd_page_previous">Vorige Seite</string>
     <string name="cd_page_next">Nächste Seite</string>
     <string name="cd_toggle_reader_controls">Lesesteuerung ein- oder ausblenden</string>
-    <string name="reader_fullscreen">Vollbild</string>
-    <string name="reader_fullscreen_help">Mehr Platz für den Text. Tippe auf die Seite, um die Steuerung ein- oder auszublenden.</string>
     <string name="font_title">Schrift</string>
     <string name="font_import">Schrift importieren (.ttf / .otf)</string>
     <string name="font_section_custom">Meine Schriften</string>

@@ -9,10 +9,15 @@ This file starts with v1.8.0. Earlier notes are in [`docs/releases`](docs/releas
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- Fullscreen reading (Text & theme, off by default): in Read and Sync the text fills the screen and the system bars are
-  hidden. A tap shows or hides the controls over the page without moving the text.
+- The reader is full screen: in Read and Sync the text fills the display, and a tap shows or hides the controls together
+  with the clock and battery. The text never moves when they do.
+- In Sync with scrolling, a tap no longer selects a sentence. Long-press it for "Listen from here", bookmarks and quotes.
+
+### Fixed
+
+- In landscape at large text sizes, the Sync controls no longer leave the text almost no room.
 
 ## [1.8.1] - 2026-12-24
 

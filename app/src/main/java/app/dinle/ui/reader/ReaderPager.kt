@@ -139,7 +139,7 @@ internal fun ReaderPager(
     chromeVisible: Boolean,
     /** v1.4.0 polish: the confirmed cover page's spine index, if the book has one. */
     cover: Int?,
-    /** Fullscreen with the chrome showing: where the page row and the chip float; null keeps them on their band. */
+    /** While the chrome shows: where the page row and the chip float above it; null keeps them on their band. */
     overlay: PageOverlay? = null,
 ) {
     // Saveable here, above the pagination: rotation re-paginates (ChapterPages leaves composition meanwhile), and an
@@ -505,7 +505,7 @@ private fun PagerColumn(pagerState: PagerState, pagerHeight: Dp, page: @Composab
 
 /**
  * §14.3: "Return to audio", centred 8 dp above the band (48 dp from the page area's bottom) in both chrome states, so
- * a chrome toggle never moves it; only in fullscreen, where the chrome would cover it, it floats above that ([overlay]).
+ * the text never moves for it; while the chrome shows, and would cover it, it floats above that ([overlay]).
  * The floating "Back to page X" chip is gone (§14.2).
  */
 @Composable
@@ -672,7 +672,6 @@ private fun PageText(
                     marks = marks(f),
                     bookStyle = bookStyle,
                     onLayout = { hitTester.layout(i, f, it) },
-                    onTap = {},
                     // TalkBack's custom action (local 0) and nothing else: touches go to the page's detector.
                     onLongPress = { vm.onLongPress(f.blockIndex, blockLocalOffset(chapter, f, it)) },
                     gesturesEnabled = false,

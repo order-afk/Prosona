@@ -524,8 +524,6 @@
     <string name="cd_page_previous">Halaman sebelumnya</string>
     <string name="cd_page_next">Halaman berikutnya</string>
     <string name="cd_toggle_reader_controls">Tampilkan atau sembunyikan kontrol pembaca</string>
-    <string name="reader_fullscreen">Layar penuh</string>
-    <string name="reader_fullscreen_help">Lebih banyak ruang untuk teks. Ketuk halaman untuk menampilkan atau menyembunyikan kontrol.</string>
     <string name="font_title">Font</string>
     <string name="font_import">Impor font (.ttf / .otf)</string>
     <string name="font_section_custom">Font saya</string>

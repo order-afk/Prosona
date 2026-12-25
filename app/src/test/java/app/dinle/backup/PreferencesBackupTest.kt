@@ -98,7 +98,6 @@ class PreferencesBackupTest {
         lightBrightness = 0.75f,
         darkBrightness = 0.01f,
         brightnessStripExpanded = false,
-        fullscreenReading = true,
     )
 
     @Test
@@ -109,15 +108,6 @@ class PreferencesBackupTest {
         assertEquals(false, p.brightnessAuto)
         assertEquals(0.75f, p.lightBrightness!!.toFloat())
         assertEquals(0.01f, p.darkBrightness!!.toFloat())
-        assertEquals(true, p.fullscreenReading)
-    }
-
-    /** Issue #75: a file from before the setting existed restores the framed reader; it never turns fullscreen on. */
-    @Test
-    fun missingFullscreenRestoresAsOff() {
-        assertEquals(false, PreferencesBackup.applyReaderPreferences(reader, BackupReaderPreferences(), emptySet()).fullscreenReading)
-        assertEquals(false, PreferencesBackup.applyReaderPreferences(Settings(), BackupReaderPreferences(), emptySet()).fullscreenReading)
-        assertEquals(true, PreferencesBackup.applyReaderPreferences(Settings(), BackupReaderPreferences(fullscreenReading = true), emptySet()).fullscreenReading)
     }
 
     @Test
@@ -130,13 +120,12 @@ class PreferencesBackupTest {
 
     @Test
     fun nullReaderFieldsLeaveSettingsAlone() {
-        // All but fullscreen, which a file without it turns off (below).
-        assertEquals(reader.copy(fullscreenReading = false), PreferencesBackup.applyReaderPreferences(reader, BackupReaderPreferences(), emptySet()))
+        assertEquals(reader, PreferencesBackup.applyReaderPreferences(reader, BackupReaderPreferences(), emptySet()))
     }
 
     @Test
     fun unknownPageFlipModeIsIgnored() {
-        val p = BackupReaderPreferences(pageFlipMode = "CURL", brightnessAuto = true, fullscreenReading = true)
+        val p = BackupReaderPreferences(pageFlipMode = "CURL", brightnessAuto = true)
         assertEquals(reader.copy(brightnessAuto = true), PreferencesBackup.applyReaderPreferences(reader, p, emptySet()))
         // Enum names are matched exactly, never case-folded (Turkish-I safety).
         assertEquals(PageFlipMode.HORIZONTAL, PreferencesBackup.applyReaderPreferences(reader, BackupReaderPreferences(pageFlipMode = "vertical"), emptySet()).pageFlipMode)
@@ -145,7 +134,7 @@ class PreferencesBackupTest {
     @Test
     fun outOfRangeBrightnessIsIgnored() {
         listOf(0.0, 0.009, -0.5, 1.01, 2.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.MAX_VALUE).forEach { v ->
-            val p = BackupReaderPreferences(lightBrightness = v, darkBrightness = v, fullscreenReading = true)
+            val p = BackupReaderPreferences(lightBrightness = v, darkBrightness = v)
             assertEquals(v.toString(), reader, PreferencesBackup.applyReaderPreferences(reader, p, emptySet()))
         }
         val edges = PreferencesBackup.applyReaderPreferences(reader, BackupReaderPreferences(lightBrightness = 1.0, darkBrightness = 0.01), emptySet())
@@ -156,7 +145,7 @@ class PreferencesBackupTest {
     /** Edge case 5: a JSON-only restore from another phone, whose custom font this phone does not have. */
     @Test
     fun missingCustomFontFallsBackToLiterataSilently() {
-        val p = BackupReaderPreferences(fontId = "custom:$sha", fullscreenReading = true)
+        val p = BackupReaderPreferences(fontId = "custom:$sha")
         val restored = PreferencesBackup.applyReaderPreferences(reader, p, customFontShas = setOf("e".repeat(64)))
         assertEquals(FontCatalog.DEFAULT_ID, restored.fontId)
         assertEquals("builtin:literata", restored.fontId)
