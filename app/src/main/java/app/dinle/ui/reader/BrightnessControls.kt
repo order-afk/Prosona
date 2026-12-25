@@ -24,13 +24,18 @@ object BrightnessControls {
 
     /**
      * The window's `screenBrightness`: [ReaderBrightness.AUTO] whenever the screen is not started (the reader is in
-     * the background), else the setting's value. A stopped reader never holds the panel at its own level.
+     * the background), else [held], the level a slider touch is setting ahead of the settings, else the setting's
+     * value. A stopped reader never holds the panel at its own level.
      */
-    fun windowTarget(started: Boolean, settings: Settings, palette: Palette): Float = if (!started) {
+    fun windowTarget(started: Boolean, settings: Settings, palette: Palette, held: Float? = null): Float = if (!started) {
         ReaderBrightness.AUTO
     } else {
-        ReaderBrightness.windowValue(settings.brightnessAuto, palette, settings.lightBrightness, settings.darkBrightness)
+        held ?: ReaderBrightness.windowValue(settings.brightnessAuto, palette, settings.lightBrightness, settings.darkBrightness)
     }
+
+    /** True once [settings] hold the [held] level of a slider touch: auto off and that value in [palette]'s slot. */
+    fun landed(held: Float?, settings: Settings, palette: Palette): Boolean =
+        held != null && !settings.brightnessAuto && sliderValue(settings, palette) == held
 
     /** The `(A)` toggle: only the flag flips; both slots keep their values for when auto goes off again. */
     fun withAutoToggled(settings: Settings): Settings = settings.copy(brightnessAuto = !settings.brightnessAuto)
